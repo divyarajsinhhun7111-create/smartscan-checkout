@@ -1,0 +1,784 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartScan Checkout - Customer</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;padding:16px;
+  font-family:Arial,sans-serif;
+  background:#0b1220;color:#fff
+}
+.container{max-width:760px;margin:20px auto}
+header{text-align:center;margin-bottom:22px}
+h1{color:#a3e635;margin-bottom:6px}
+.subtitle{color:#94a3b8}
+.card{
+  background:#172235;padding:20px;
+  border-radius:15px;margin-bottom:18px;
+  border:1px solid #29384e
+}
+h2{margin-top:0}
+input,button{
+  width:100%;padding:13px;margin-top:10px;
+  border-radius:9px;border:1px solid #46546a;
+  font-size:16px
+}
+input{background:#0b1220;color:#fff}
+button{
+  background:#a3e635;color:#172235;
+  border:0;font-weight:bold;cursor:pointer
+}
+button:disabled{opacity:.5;cursor:not-allowed}
+.secondary{background:#334155;color:#fff}
+.danger{background:#7f1d1d;color:#fff}
+.hidden{display:none!important}
+.product,.cart-item,.bill-item{
+  padding:13px 0;border-bottom:1px solid #46546a
+}
+.price{color:#a3e635;font-weight:bold}
+.total{font-size:23px;font-weight:bold}
+.note{color:#cbd5e1;font-size:13px;line-height:1.5}
+#message{margin-top:12px;line-height:1.5}
+.scanner-stage{
+  position:relative;width:100%;height:290px;
+  margin:15px auto;overflow:hidden;
+  border-radius:14px;background:#000;
+  border:2px solid #334155
+}
+.scanner-stage video{
+  width:100%;height:100%;
+  object-fit:cover;background:#000
+}
+.scan-frame{
+  position:absolute;width:82%;height:28%;
+  left:9%;top:36%;border:3px solid #a3e635;
+  border-radius:12px;pointer-events:none;
+  box-shadow:0 0 0 999px rgba(0,0,0,.3)
+}
+.scan-line{
+  position:absolute;top:50%;left:0;
+  width:100%;height:2px;background:#a3e635
+}
+.scanner-hint{text-align:center;color:#a3e635;font-size:14px}
+.bill-line{
+  display:flex;justify-content:space-between;
+  gap:12px;margin:13px 0
+}
+.bill-total{
+  border-top:1px solid #64748b;
+  padding-top:15px;font-size:22px;
+  font-weight:bold;color:#a3e635
+}
+.success{text-align:center}
+.success-icon{font-size:55px;color:#a3e635}
+#qrcode{
+  background:#fff;padding:14px;
+  width:max-content;margin:18px auto;
+  border-radius:10px
+}
+#qrcode img,#qrcode canvas{display:block}
+.receipt-id{overflow-wrap:anywhere;color:#a3e635}
+@media(max-width:600px){
+  body{padding:10px}
+  .card{padding:15px}
+  .scanner-stage{height:260px}
+}
+@media print{
+  body{background:#fff;color:#000}
+  header,.no-print{display:none!important}
+  .card{background:#fff;color:#000;border:1px solid #ccc}
+  .note{color:#333}
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header>
+  <h1>SmartScan Checkout</h1>
+  <p class="subtitle">Scan. Add to Cart. Checkout Smart.</p>
+</header>
+
+<!-- CUSTOMER SCANNER -->
+<section class="card" id="scannerSection">
+  <h2>Scan Product Barcode</h2>
+
+  <form id="scanForm">
+    <input id="barcode" placeholder="Enter product barcode" required>
+    <button type="submit">Find Product</button>
+  </form>
+
+  <button id="startCamera">Open Camera Scanner</button>
+  <button id="stopCamera" class="secondary hidden">Stop Camera</button>
+
+  <div id="scannerStage" class="scanner-stage hidden">
+    <video id="camera" autoplay muted playsinline></video>
+    <div class="scan-frame"><div class="scan-line"></div></div>
+  </div>
+
+  <p id="scannerHint" class="scanner-hint hidden">
+    Place barcode inside the green frame
+  </p>
+
+  <p id="message"></p>
+  <div id="productResult"></div>
+</section>
+
+<!-- PRODUCT LIST -->
+<section class="card" id="productsSection">
+  <h2>Products Available</h2>
+  <button id="refreshProducts" class="secondary">Refresh Products</button>
+  <div id="productList">Loading products...</div>
+</section>
+
+<!-- CART -->
+<section class="card" id="cartSection">
+  <h2>Your Cart</h2>
+  <div id="cartItems">No products added yet.</div>
+
+  <p class="total">Total: ₹<span id="total">0.00</span></p>
+
+  <button id="clearCart" class="secondary">Clear Cart</button>
+  <button id="proceedBilling" disabled>Proceed to Billing</button>
+
+  <p class="note">Tax / GST is not configured in this demo.</p>
+</section>
+
+<!-- BILLING -->
+<section class="card hidden" id="billingSection">
+  <h2>Billing Summary</h2>
+
+  <div class="bill-line">
+    <span>Order Reference</span>
+    <strong id="orderReference">-</strong>
+  </div>
+
+  <div class="bill-line">
+    <span>Date & Time</span>
+    <strong id="billDate">-</strong>
+  </div>
+
+  <hr>
+  <h3>Product Details</h3>
+  <div id="billItems"></div>
+  <hr>
+
+  <div class="bill-line">
+    <span>Subtotal</span>
+    <strong id="billSubtotal">₹0.00</strong>
+  </div>
+
+  <div class="bill-line">
+    <span>Tax / GST</span>
+    <strong>Not configured</strong>
+  </div>
+
+  <div class="bill-line bill-total">
+    <span>Total Amount</span>
+    <span id="billTotal">₹0.00</span>
+  </div>
+
+  <p class="note">
+    This is a demonstration checkout. No real payment will be collected.
+  </p>
+
+  <button id="continuePayment">Complete Demo Payment</button>
+  <button id="backToCart" class="secondary">Back to Cart</button>
+  <p id="paymentMessage" class="note"></p>
+</section>
+
+<!-- RECEIPT -->
+<section class="card hidden" id="receiptSection">
+  <div class="success">
+    <div class="success-icon">✓</div>
+    <h2>Thank You!</h2>
+    <h3>Demo Checkout Completed</h3>
+    <p class="note">SmartScan Checkout Demo Receipt</p>
+  </div>
+
+  <hr>
+
+  <div class="bill-line">
+    <span>Demo Order ID</span>
+    <strong id="receiptOrderId" class="receipt-id"></strong>
+  </div>
+
+  <div class="bill-line">
+    <span>Date & Time</span>
+    <strong id="receiptDate"></strong>
+  </div>
+
+  <div id="receiptItems"></div>
+
+  <hr>
+
+  <div class="bill-line bill-total">
+    <span>Total Amount</span>
+    <span id="receiptTotal"></span>
+  </div>
+
+  <div class="success">
+    <h3>Demo Order QR Code</h3>
+    <div id="qrcode"></div>
+    <p class="note">Show this QR to the employee for the demonstration.</p>
+    <p class="note"><strong>DEMO ONLY — NOT A PAID RECEIPT</strong></p>
+  </div>
+
+  <button id="printReceipt" class="secondary no-print">Print Receipt</button>
+  <button id="newShopping" class="no-print">Start New Shopping</button>
+</section>
+
+</div>
+
+<script type="module">
+
+import {
+  db,
+  customerAuth,
+  customerAuthReady
+} from "./firebase.js";
+
+import {
+  collection,
+  doc,
+  getDocs,
+  getDoc
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+import {
+  signInAnonymously
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+import {
+  BrowserMultiFormatReader
+} from "https://cdn.jsdelivr.net/npm/@zxing/browser@0.1.5/+esm";
+
+const STORE_ID = "demo-store";
+
+const $ = id => document.getElementById(id);
+
+let cart = [];
+let products = [];
+let cameraControls = null;
+let cameraStarting = false;
+let scanLocked = false;
+let demoCompleted = false;
+
+const barcodeReader = new BrowserMultiFormatReader();
+
+function showMessage(text, color="#fca5a5"){
+  $("message").textContent = text;
+  $("message").style.color = color;
+}
+
+// CUSTOMER AUTHENTICATION
+
+async function ensureCustomerLogin(){
+  try{
+    await customerAuthReady;
+
+    if(!customerAuth.currentUser){
+      await signInAnonymously(customerAuth);
+    }
+
+    return true;
+  }catch(error){
+    console.error("Customer login error:",error);
+    showMessage("Customer login failed. Please refresh the page.");
+    return false;
+  }
+}
+
+// LOAD PRODUCTS FROM FIREBASE
+
+async function loadProducts(){
+  $("productList").textContent = "Loading products...";
+
+  try{
+    const productsRef = collection(
+      db,"stores",STORE_ID,"products"
+    );
+
+    const snapshot = await getDocs(productsRef);
+
+    products = [];
+
+    snapshot.forEach(productDoc=>{
+      const data = productDoc.data();
+
+      products.push({
+        barcode: productDoc.id,
+        name: data.name || "Unnamed Product",
+        price: Number(data.price),
+        stock: Number(data.stock)
+      });
+    });
+
+    renderProductList();
+
+  }catch(error){
+    console.error("Product loading error:",error);
+    $("productList").textContent =
+      "Could not load products. Check Firebase connection.";
+  }
+}
+
+function renderProductList(){
+  const list = $("productList");
+  list.replaceChildren();
+
+  if(products.length === 0){
+    list.textContent = "No products registered yet.";
+    return;
+  }
+
+  products.forEach(product=>{
+    const box = document.createElement("div");
+    box.className = "product";
+
+    const name = document.createElement("h3");
+    name.textContent = product.name;
+
+    const price = document.createElement("p");
+    price.className = "price";
+    price.textContent = "Price: ₹" + product.price.toFixed(2);
+
+    const stock = document.createElement("p");
+    stock.textContent = "Available stock: " + product.stock;
+
+    const code = document.createElement("p");
+    code.className = "note";
+    code.textContent = "Barcode: " + product.barcode;
+
+    const add = document.createElement("button");
+    add.textContent = "Add to Cart";
+    add.disabled = product.stock <= 0 ||
+      !Number.isFinite(product.price) ||
+      product.price < 0;
+
+    add.addEventListener("click",()=>{
+      addToCart(product);
+    });
+
+    box.append(name,price,stock,code,add);
+    list.appendChild(box);
+  });
+}
+
+// FIND PRODUCT BY BARCODE
+
+async function findProduct(barcode){
+  try{
+    const productRef = doc(
+      db,"stores",STORE_ID,"products",barcode
+    );
+
+    const result = await getDoc(productRef);
+
+    if(!result.exists()) return null;
+
+    const data = result.data();
+
+    return {
+      barcode,
+      name: data.name || "Unnamed Product",
+      price: Number(data.price),
+      stock: Number(data.stock)
+    };
+
+  }catch(error){
+    console.error(error);
+    showMessage("Could not search Firebase.");
+    return null;
+  }
+}
+
+$("scanForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+
+  const code = $("barcode").value.trim();
+  if(!code) return;
+
+  $("productResult").replaceChildren();
+  showMessage("Searching product...","#a9b7cc");
+
+  const product = await findProduct(code);
+
+  if(!product){
+    showMessage("Product Not Found.");
+    return;
+  }
+
+  if(!Number.isFinite(product.price) ||
+     product.price < 0 ||
+     !Number.isInteger(product.stock) ||
+     product.stock < 0){
+    showMessage("Product information is incomplete.");
+    return;
+  }
+
+  const box = document.createElement("div");
+  box.className = "product";
+
+  const name = document.createElement("h3");
+  name.textContent = product.name;
+
+  const price = document.createElement("p");
+  price.className = "price";
+  price.textContent = "Price: ₹" + product.price.toFixed(2);
+
+  const stock = document.createElement("p");
+  stock.textContent = "Available stock: " + product.stock;
+
+  const add = document.createElement("button");
+  add.textContent = "Add to Cart";
+  add.disabled = product.stock <= 0;
+  add.addEventListener("click",()=>addToCart(product));
+
+  box.append(name,price,stock,add);
+  $("productResult").appendChild(box);
+
+  showMessage("Product found successfully!","#a3e635");
+});
+
+// CART
+
+function addToCart(product){
+  if(demoCompleted) return;
+
+  const existing = cart.find(
+    item=>item.barcode === product.barcode
+  );
+
+  const currentQty = existing ? existing.qty : 0;
+
+  if(currentQty >= product.stock){
+    showMessage("Available stock limit reached.");
+    return;
+  }
+
+  if(existing){
+    existing.qty++;
+  }else{
+    cart.push({
+      barcode: product.barcode,
+      name: product.name,
+      price: product.price,
+      stock: product.stock,
+      qty: 1
+    });
+  }
+
+  renderCart();
+  showMessage("Product added to cart!","#a3e635");
+}
+
+function renderCart(){
+  const container = $("cartItems");
+  container.replaceChildren();
+
+  let total = 0;
+
+  if(cart.length === 0){
+    container.textContent = "No products added yet.";
+  }
+
+  cart.forEach(item=>{
+    total += item.price * item.qty;
+
+    const row = document.createElement("div");
+    row.className = "cart-item";
+
+    const info = document.createElement("p");
+    info.textContent =
+      item.name + " × " + item.qty +
+      " = ₹" + (item.price * item.qty).toFixed(2);
+
+    const remove = document.createElement("button");
+    remove.className = "secondary";
+    remove.textContent = "Remove One";
+
+    remove.addEventListener("click",()=>{
+      item.qty--;
+
+      if(item.qty <= 0){
+        cart = cart.filter(
+          p=>p.barcode !== item.barcode
+        );
+      }
+
+      renderCart();
+    });
+
+    row.append(info,remove);
+    container.appendChild(row);
+  });
+
+  $("total").textContent = total.toFixed(2);
+  $("proceedBilling").disabled = cart.length === 0;
+}
+
+$("clearCart").addEventListener("click",()=>{
+  cart = [];
+  renderCart();
+  $("productResult").replaceChildren();
+  showMessage("");
+});
+
+$("refreshProducts").addEventListener("click",loadProducts);
+
+// BILLING
+
+function openBilling(){
+  if(cart.length === 0) return;
+
+  const billItems = $("billItems");
+  billItems.replaceChildren();
+
+  let subtotal = 0;
+
+  cart.forEach(item=>{
+    const amount = item.price * item.qty;
+    subtotal += amount;
+
+    const row = document.createElement("div");
+    row.className = "bill-item";
+
+    const name = document.createElement("p");
+    name.textContent = item.name;
+
+    const details = document.createElement("p");
+    details.className = "note";
+    details.textContent =
+      item.qty + " × ₹" + item.price.toFixed(2) +
+      " = ₹" + amount.toFixed(2);
+
+    row.append(name,details);
+    billItems.appendChild(row);
+  });
+
+  $("orderReference").textContent =
+    "SSC-DEMO-" + Date.now();
+
+  $("billDate").textContent =
+    new Date().toLocaleString("en-IN");
+
+  $("billSubtotal").textContent =
+    "₹" + subtotal.toFixed(2);
+
+  $("billTotal").textContent =
+    "₹" + subtotal.toFixed(2);
+
+  $("paymentMessage").textContent = "";
+
+  $("scannerSection").classList.add("hidden");
+  $("productsSection").classList.add("hidden");
+  $("cartSection").classList.add("hidden");
+  $("billingSection").classList.remove("hidden");
+
+  $("billingSection").scrollIntoView({behavior:"smooth"});
+}
+
+$("proceedBilling").addEventListener("click",openBilling);
+
+$("backToCart").addEventListener("click",()=>{
+  $("billingSection").classList.add("hidden");
+  $("scannerSection").classList.remove("hidden");
+  $("productsSection").classList.remove("hidden");
+  $("cartSection").classList.remove("hidden");
+  $("cartSection").scrollIntoView({behavior:"smooth"});
+});
+
+// DEMO PAYMENT - NO REAL MONEY OR SERVER ORDER
+
+$("continuePayment").addEventListener("click",()=>{
+  if(demoCompleted || cart.length === 0) return;
+
+  const button = $("continuePayment");
+  button.disabled = true;
+  button.textContent = "Completing Demo...";
+
+  const orderId = "SSC-DEMO-" + Date.now();
+  const date = new Date();
+
+  const total = cart.reduce(
+    (sum,item)=>sum + item.price * item.qty,0
+  );
+
+  $("receiptOrderId").textContent = orderId;
+  $("receiptDate").textContent =
+    date.toLocaleString("en-IN");
+  $("receiptTotal").textContent =
+    "₹" + total.toFixed(2);
+
+  const receiptItems = $("receiptItems");
+  receiptItems.replaceChildren();
+
+  cart.forEach(item=>{
+    const row = document.createElement("div");
+    row.className = "bill-line";
+
+    const name = document.createElement("span");
+    name.textContent = item.name + " × " + item.qty;
+
+    const amount = document.createElement("strong");
+    amount.textContent =
+      "₹" + (item.price * item.qty).toFixed(2);
+
+    row.append(name,amount);
+    receiptItems.appendChild(row);
+  });
+
+  $("qrcode").replaceChildren();
+
+  const qrText = "SMARTSCAN-DEMO|" + orderId;
+
+  if(window.QRCode){
+    new QRCode($("qrcode"),{
+      text: qrText,
+      width:190,
+      height:190,
+      correctLevel: QRCode.CorrectLevel.M
+    });
+  }else{
+    $("qrcode").textContent = "QR library unavailable.";
+  }
+
+  demoCompleted = true;
+
+  $("billingSection").classList.add("hidden");
+  $("receiptSection").classList.remove("hidden");
+  $("receiptSection").scrollIntoView({behavior:"smooth"});
+});
+
+// RECEIPT ACTIONS
+
+$("printReceipt").addEventListener("click",()=>{
+  window.print();
+});
+
+$("newShopping").addEventListener("click",()=>{
+  cart = [];
+  demoCompleted = false;
+  renderCart();
+
+  $("receiptSection").classList.add("hidden");
+  $("billingSection").classList.add("hidden");
+
+  $("scannerSection").classList.remove("hidden");
+  $("productsSection").classList.remove("hidden");
+  $("cartSection").classList.remove("hidden");
+
+  $("continuePayment").disabled = false;
+  $("continuePayment").textContent = "Complete Demo Payment";
+
+  $("barcode").value = "";
+  $("productResult").replaceChildren();
+  showMessage("");
+
+  window.scrollTo({top:0,behavior:"smooth"});
+});
+
+// CAMERA BARCODE SCANNER
+
+async function startCamera(){
+  if(cameraStarting || cameraControls || demoCompleted) return;
+
+  cameraStarting = true;
+  scanLocked = false;
+
+  try{
+    $("scannerStage").classList.remove("hidden");
+    $("scannerHint").classList.remove("hidden");
+    $("startCamera").classList.add("hidden");
+    $("stopCamera").classList.remove("hidden");
+
+    showMessage("Starting back camera...","#a9b7cc");
+
+    cameraControls = await barcodeReader.decodeFromConstraints(
+      {
+        audio:false,
+        video:{
+          facingMode:{ideal:"environment"},
+          width:{ideal:1280},
+          height:{ideal:720}
+        }
+      },
+      $("camera"),
+      (result)=>{
+        if(result && !scanLocked){
+          const code = result.getText();
+          if(!code) return;
+
+          scanLocked = true;
+          $("barcode").value = code;
+
+          showMessage("Barcode detected!","#a3e635");
+          stopCamera();
+          $("scanForm").requestSubmit();
+        }
+      }
+    );
+
+    await $("camera").play();
+    showMessage("Camera ready. Scan your barcode.","#a3e635");
+
+  }catch(error){
+    console.error("Camera error:",error);
+    showMessage(
+      "Camera could not start. Allow camera permission and use HTTPS."
+    );
+    stopCamera();
+  }finally{
+    cameraStarting = false;
+  }
+}
+
+function stopCamera(){
+  if(cameraControls){
+    cameraControls.stop();
+    cameraControls = null;
+  }
+
+  const video = $("camera");
+
+  if(video.srcObject){
+    video.srcObject.getTracks().forEach(track=>track.stop());
+    video.srcObject = null;
+  }
+
+  $("scannerStage").classList.add("hidden");
+  $("scannerHint").classList.add("hidden");
+  $("stopCamera").classList.add("hidden");
+  $("startCamera").classList.remove("hidden");
+}
+
+$("startCamera").addEventListener("click",startCamera);
+$("stopCamera").addEventListener("click",stopCamera);
+
+// INITIALIZE CUSTOMER PAGE
+
+async function initialize(){
+  const signedIn = await ensureCustomerLogin();
+
+  if(signedIn){
+    await loadProducts();
+  }else{
+    $("productList").textContent =
+      "Customer login required to load products.";
+  }
+}
+
+initialize();
+
+</script>
+</body>
+</html>

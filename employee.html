@@ -1,0 +1,127 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartScan - Employee Login</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:20px;min-height:100vh;display:grid;place-items:center;font-family:Arial,sans-serif;background:#0b1220;color:#f4f7fb}
+.container{width:100%;max-width:420px;padding:28px;background:#111c30;border:1px solid #29364b;border-radius:16px}
+h1{color:#a3e635}
+p{color:#a9b7cc;line-height:1.5}
+label{display:block;margin:18px 0 7px}
+input{width:100%;padding:13px;border-radius:8px;border:1px solid #3b4a61;background:#0b1220;color:white;font-size:16px}
+button{width:100%;margin-top:22px;padding:13px;border:none;border-radius:8px;background:#a3e635;color:#17210b;font-weight:bold;font-size:16px;cursor:pointer}
+button:disabled{opacity:.6;cursor:not-allowed}
+#message{margin-top:16px;font-size:14px}
+</style>
+</head>
+<body>
+
+<div class="container">
+<h1>SmartScan Checkout</h1>
+<h2>Employee Login</h2>
+<p>Login to manage your store.</p>
+
+<form id="loginForm">
+<label for="email">Employee Email</label>
+<input type="email" id="email" required placeholder="Enter employee email">
+
+<label for="password">Password</label>
+<input type="password" id="password" required placeholder="Enter password">
+
+<button type="submit" id="loginButton">Login</button>
+</form>
+
+<p id="message" role="status">Checking login...</p>
+</div>
+
+<script type="module">
+import {db,auth,authReady} from "./firebase.js";
+
+import {
+  doc,getDoc
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+import {
+  signInWithEmailAndPassword,
+  onAuthStateChanged,
+  signOut
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+const STORE_ID="demo-store";
+const form=document.getElementById("loginForm");
+const message=document.getElementById("message");
+const button=document.getElementById("loginButton");
+
+async function verifyEmployee(user){
+  const profile=await getDoc(doc(db,"users",user.uid));
+
+  return profile.exists() &&
+    profile.data().role==="employee" &&
+    profile.data().storeId===STORE_ID;
+}
+
+// If already logged in, go directly to Dashboard
+try{
+  await authReady;
+
+  onAuthStateChanged(auth,async(user)=>{
+    if(!user) return;
+
+    try{
+      const valid=await verifyEmployee(user);
+
+      if(valid){
+        window.location.replace("dashboard.html");
+      }
+    }catch(error){
+      console.error("Session check:",error);
+    }
+  });
+}catch(error){
+  console.error("Auth setup:",error);
+  message.textContent="Could not initialize login. Please refresh.";
+}
+
+form.addEventListener("submit",async(event)=>{
+  event.preventDefault();
+
+  const email=document.getElementById("email").value.trim();
+  const password=document.getElementById("password").value;
+
+  button.disabled=true;
+  message.style.color="#a9b7cc";
+  message.textContent="Verifying employee login...";
+
+  try{
+    await authReady;
+
+    const result=await signInWithEmailAndPassword(auth,email,password);
+    const valid=await verifyEmployee(result.user);
+
+    if(!valid){
+      await signOut(auth);
+      message.style.color="#fca5a5";
+      message.textContent="Employee permission not found.";
+      button.disabled=false;
+      return;
+    }
+
+    message.style.color="#a3e635";
+    message.textContent="Login successful! Opening Dashboard...";
+
+    window.location.replace("dashboard.html");
+
+  }catch(error){
+    console.error(error);
+    message.style.color="#fca5a5";
+    message.textContent="Login failed. Please check your email and password.";
+    button.disabled=false;
+  }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,631 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartScan Enterprise | Dashboard</title>
+
+<style>
+:root{
+  --bg:#080f1d;
+  --panel:#111c2e;
+  --panel2:#17243a;
+  --border:#26364d;
+  --text:#f1f5f9;
+  --muted:#91a1b8;
+  --green:#a3e635;
+  --green2:#65a30d;
+  --red:#fb7185;
+  --yellow:#fbbf24;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Inter,Arial,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+}
+button,a{font:inherit}
+.layout{display:flex;min-height:100vh}
+.sidebar{
+  width:245px;
+  background:#0d1728;
+  border-right:1px solid var(--border);
+  padding:25px 17px;
+  display:flex;
+  flex-direction:column;
+  flex-shrink:0;
+}
+.brand{
+  display:flex;align-items:center;gap:11px;
+  padding:0 9px 28px;
+  border-bottom:1px solid var(--border);
+}
+.brand-icon{
+  width:40px;height:40px;border-radius:12px;
+  display:grid;place-items:center;
+  background:var(--green);color:#14210a;
+  font-weight:900;font-size:20px;
+}
+.brand h2{font-size:18px;margin:0}
+.brand small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
+.nav-label{
+  color:#64748b;font-size:10px;font-weight:bold;
+  letter-spacing:1.5px;margin:27px 10px 10px;
+}
+.nav a{
+  display:flex;align-items:center;gap:12px;
+  padding:12px 13px;margin:5px 0;
+  border-radius:9px;text-decoration:none;
+  color:#aab8ca;font-size:14px;
+  transition:.2s;
+}
+.nav a:hover,.nav a.active{
+  background:#1c2d42;color:var(--green);
+}
+.nav a.active{border:1px solid #354a3a}
+.nav-icon{width:20px;text-align:center;font-size:17px}
+.sidebar-bottom{margin-top:auto}
+.sidebar-note{
+  background:#142238;border:1px solid var(--border);
+  border-radius:12px;padding:14px;margin-top:20px;
+}
+.sidebar-note strong{font-size:12px;color:var(--green)}
+.sidebar-note p{font-size:11px;color:var(--muted);line-height:1.5;margin:7px 0 0}
+.main{flex:1;min-width:0}
+.topbar{
+  min-height:78px;padding:16px 30px;
+  display:flex;align-items:center;justify-content:space-between;
+  gap:15px;border-bottom:1px solid var(--border);
+  background:#0c1627;
+}
+.topbar h1{font-size:20px;margin:0}
+.topbar p{font-size:12px;color:var(--muted);margin:5px 0 0}
+.top-actions{display:flex;align-items:center;gap:12px}
+.store-pill{
+  padding:9px 12px;border:1px solid var(--border);
+  border-radius:9px;color:#cbd5e1;font-size:12px;
+}
+.logout{
+  border:1px solid #55313b;background:#2b1823;
+  color:#fda4af;padding:10px 14px;
+  border-radius:9px;cursor:pointer;font-weight:bold;
+}
+.logout:hover{background:#45202d}
+.content{padding:28px 30px;max-width:1500px;margin:auto}
+.welcome{
+  display:flex;justify-content:space-between;align-items:center;
+  gap:15px;margin-bottom:24px;
+}
+.welcome h2{font-size:23px;margin:0}
+.welcome p{color:var(--muted);font-size:13px;margin:7px 0 0}
+.live{
+  display:flex;align-items:center;gap:8px;
+  color:#86efac;font-size:12px;
+  background:#123025;border:1px solid #24543b;
+  padding:8px 12px;border-radius:30px;
+}
+.dot{width:7px;height:7px;border-radius:50%;background:#4ade80}
+.stats{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:15px;margin-bottom:22px;
+}
+.stat{
+  background:linear-gradient(145deg,#17263d,#111c2e);
+  border:1px solid var(--border);border-radius:14px;
+  padding:19px;min-width:0;
+}
+.stat-top{display:flex;justify-content:space-between;align-items:center}
+.stat-label{font-size:12px;color:var(--muted)}
+.stat-icon{
+  width:34px;height:34px;border-radius:10px;
+  display:grid;place-items:center;background:#24364d;font-size:16px;
+}
+.stat strong{display:block;font-size:27px;margin-top:14px;overflow-wrap:anywhere}
+.stat-foot{font-size:11px;color:var(--muted);margin-top:7px}
+.green{color:var(--green)}
+.yellow{color:var(--yellow)}
+.red{color:var(--red)}
+.grid{
+  display:grid;grid-template-columns:minmax(0,1.5fr) minmax(270px,.8fr);
+  gap:18px;align-items:start;
+}
+.panel{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:14px;padding:20px;margin-bottom:18px;
+  min-width:0;
+}
+.panel-head{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:10px;margin-bottom:16px;
+}
+.panel-head h3{font-size:15px;margin:0}
+.panel-head span{font-size:11px;color:var(--muted)}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:520px}
+th{
+  text-align:left;color:#71839c;font-size:10px;
+  letter-spacing:.8px;text-transform:uppercase;
+  padding:12px 10px;border-bottom:1px solid var(--border);
+}
+td{
+  padding:14px 10px;border-bottom:1px solid #202e42;
+  font-size:12px;color:#dbe4ef;
+}
+tr:last-child td{border-bottom:0}
+.order-id{font-weight:bold;color:#e2e8f0}
+.amount{font-weight:bold;color:var(--green)}
+.badge{
+  display:inline-block;padding:6px 9px;
+  border-radius:30px;font-size:10px;font-weight:bold;
+  background:#493b16;color:#fcd34d;
+}
+.badge.paid{background:#123d2c;color:#86efac}
+.badge.failed,.badge.cancelled{background:#482323;color:#fca5a5}
+.badge.other{background:#26364d;color:#cbd5e1}
+.inventory-item{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:12px;padding:13px 0;border-bottom:1px solid #243247;
+}
+.inventory-item:last-child{border:0}
+.inventory-name{font-size:12px;font-weight:bold}
+.inventory-code{font-size:10px;color:var(--muted);margin-top:5px;overflow-wrap:anywhere}
+.stock-number{font-size:12px;font-weight:bold;white-space:nowrap}
+.stock-number.low{color:var(--yellow)}
+.stock-number.out{color:var(--red)}
+.quick-links{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.quick-link{
+  text-decoration:none;text-align:center;
+  padding:13px 9px;border-radius:10px;
+  background:#1b2b41;border:1px solid var(--border);
+  color:#dce6f2;font-size:12px;font-weight:bold;
+}
+.quick-link:hover{border-color:var(--green);color:var(--green)}
+.empty{
+  text-align:center;color:var(--muted);
+  padding:25px 10px;font-size:12px;
+}
+.message{color:var(--muted);font-size:12px;line-height:1.6}
+.mobile-brand{display:none}
+@media(max-width:1050px){
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .grid{grid-template-columns:1fr}
+}
+@media(max-width:700px){
+  .layout{display:block}
+  .sidebar{width:100%;padding:13px 15px}
+  .brand{padding:0 3px 12px;border:0}
+  .nav-label,.sidebar-bottom{display:none}
+  .nav{display:flex;overflow-x:auto;gap:6px;padding-top:10px}
+  .nav a{white-space:nowrap;margin:0;padding:10px;font-size:12px}
+  .topbar{padding:14px 16px}
+  .topbar h1{font-size:17px}
+  .store-pill{display:none}
+  .content{padding:20px 14px}
+  .welcome{align-items:flex-start}
+  .welcome h2{font-size:19px}
+  .stats{gap:10px}
+  .stat{padding:14px}
+  .stat strong{font-size:22px}
+  .panel{padding:15px}
+}
+@media(max-width:380px){
+  .stats{grid-template-columns:1fr}
+  .quick-links{grid-template-columns:1fr}
+}
+</style>
+</head>
+
+<body>
+<div class="layout">
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon">S</div>
+      <div>
+        <h2>SmartScan</h2>
+        <small>ENTERPRISE CHECKOUT</small>
+      </div>
+    </div>
+
+    <div class="nav-label">WORKSPACE</div>
+    <nav class="nav">
+      <a class="active" href="dashboard.html"><span class="nav-icon">▦</span> Dashboard</a>
+      <a href="add-product.html"><span class="nav-icon">＋</span> Add Product</a>
+      <a href="customer.html" target="_blank"><span class="nav-icon">▣</span> Customer Checkout</a>
+    </nav>
+
+    <div class="nav-label">MANAGEMENT</div>
+    <nav class="nav">
+      <a href="#orders"><span class="nav-icon">▤</span> Customer Orders</a>
+      <a href="#inventory"><span class="nav-icon">▥</span> Inventory</a>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <div class="sidebar-note">
+        <strong>SMARTSCAN SYSTEM</strong>
+        <p>Smart retail checkout and inventory management platform.</p>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <h1>Dashboard Overview</h1>
+        <p>Monitor your store activity and inventory</p>
+      </div>
+      <div class="top-actions">
+        <span class="store-pill">STORE: demo-store</span>
+        <button class="logout" id="logoutButton">Logout ↗</button>
+      </div>
+    </header>
+
+    <div class="content">
+      <section class="welcome">
+        <div>
+          <h2>Welcome to SmartScan</h2>
+          <p id="storeInfo">Verifying employee account...</p>
+        </div>
+        <div class="live"><span class="dot"></span> Live Dashboard</div>
+      </section>
+
+      <section class="stats">
+        <div class="stat">
+          <div class="stat-top">
+            <span class="stat-label">Total Orders</span>
+            <span class="stat-icon">▤</span>
+          </div>
+          <strong id="totalOrders">0</strong>
+          <div class="stat-foot">All recorded orders</div>
+        </div>
+
+        <div class="stat">
+          <div class="stat-top">
+            <span class="stat-label">Pending Orders</span>
+            <span class="stat-icon">◷</span>
+          </div>
+          <strong class="yellow" id="pendingOrders">0</strong>
+          <div class="stat-foot">Awaiting completion</div>
+        </div>
+
+        <div class="stat">
+          <div class="stat-top">
+            <span class="stat-label">Paid Orders</span>
+            <span class="stat-icon">✓</span>
+          </div>
+          <strong class="green" id="paidOrders">0</strong>
+          <div class="stat-foot">Orders marked as paid</div>
+        </div>
+
+        <div class="stat">
+          <div class="stat-top">
+            <span class="stat-label">Paid Amount</span>
+            <span class="stat-icon">₹</span>
+          </div>
+          <strong class="green" id="paidAmount">₹0.00</strong>
+          <div class="stat-foot">Based on paid order records</div>
+        </div>
+      </section>
+
+      <div class="grid">
+        <section class="panel" id="orders">
+          <div class="panel-head">
+            <h3>Recent Customer Orders</h3>
+            <span id="orderCount">Live updates</span>
+          </div>
+          <p class="message" id="message">Loading orders...</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Order ID</th>
+                  <th>Date</th>
+                  <th>Amount</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="ordersList"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <div>
+          <section class="panel" id="inventory">
+            <div class="panel-head">
+              <h3>Inventory Overview</h3>
+              <span id="productCount">Loading...</span>
+            </div>
+            <div class="stats" style="grid-template-columns:1fr 1fr;margin:0 0 10px">
+              <div class="stat">
+                <div class="stat-label">Products</div>
+                <strong id="totalProducts">0</strong>
+              </div>
+              <div class="stat">
+                <div class="stat-label">Low Stock</div>
+                <strong class="yellow" id="lowStock">0</strong>
+              </div>
+            </div>
+            <div id="inventoryList" class="message">Loading inventory...</div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head"><h3>Quick Actions</h3></div>
+            <div class="quick-links">
+              <a class="quick-link" href="add-product.html">＋ Add Product</a>
+              <a class="quick-link" href="customer.html" target="_blank">▣ Open Checkout</a>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script type="module">
+import { db, auth } from "./firebase.js";
+
+import {
+  doc,
+  getDoc,
+  collection,
+  onSnapshot
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+import {
+  onAuthStateChanged,
+  signOut
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+const STORE_ID = "demo-store";
+
+const $ = id => document.getElementById(id);
+
+let unsubscribeOrders = null;
+let unsubscribeProducts = null;
+let checkingProfile = false;
+let verified = false;
+
+function money(value){
+  const amount = Number(value);
+  return Number.isFinite(amount)
+    ? "₹" + amount.toFixed(2)
+    : "₹0.00";
+}
+
+function safeDate(timestamp){
+  if(timestamp && typeof timestamp.toDate === "function"){
+    return timestamp.toDate().toLocaleString("en-IN");
+  }
+  return "Date unavailable";
+}
+
+function renderOrders(snapshot){
+  const orders = [];
+
+  snapshot.forEach(orderDoc => {
+    orders.push({ id: orderDoc.id, ...orderDoc.data() });
+  });
+
+  orders.sort((a,b) =>
+    (b.createdAt?.toMillis?.() || 0) -
+    (a.createdAt?.toMillis?.() || 0)
+  );
+
+  $("totalOrders").textContent = orders.length;
+  $("pendingOrders").textContent =
+    orders.filter(o => o.status === "pending").length;
+  $("paidOrders").textContent =
+    orders.filter(o => o.status === "paid").length;
+
+  const paidTotal = orders
+    .filter(o => o.status === "paid")
+    .reduce((sum,o) => sum + (Number(o.total) || 0),0);
+
+  $("paidAmount").textContent = money(paidTotal);
+  $("orderCount").textContent = orders.length + " orders";
+
+  const tbody = $("ordersList");
+  tbody.replaceChildren();
+
+  if(orders.length === 0){
+    $("message").textContent = "No customer orders found yet.";
+    const row = document.createElement("tr");
+    const cell = document.createElement("td");
+    cell.colSpan = 4;
+    cell.className = "empty";
+    cell.textContent = "Your customer orders will appear here.";
+    row.appendChild(cell);
+    tbody.appendChild(row);
+    return;
+  }
+
+  $("message").textContent = "Orders are synced from Firebase.";
+
+  orders.slice(0,30).forEach(order => {
+    const row = document.createElement("tr");
+
+    const idCell = document.createElement("td");
+    idCell.className = "order-id";
+    idCell.textContent = order.id;
+
+    const dateCell = document.createElement("td");
+    dateCell.textContent = safeDate(order.createdAt);
+
+    const amountCell = document.createElement("td");
+    amountCell.className = "amount";
+    amountCell.textContent = money(order.total);
+
+    const statusCell = document.createElement("td");
+    const badge = document.createElement("span");
+    const status = String(order.status || "unknown").toLowerCase();
+
+    badge.className = "badge " +
+      (["paid","pending","failed","cancelled"].includes(status)
+        ? status : "other");
+    badge.textContent = status.toUpperCase();
+    statusCell.appendChild(badge);
+
+    row.append(idCell,dateCell,amountCell,statusCell);
+    tbody.appendChild(row);
+  });
+}
+
+function renderInventory(snapshot){
+  const products = [];
+
+  snapshot.forEach(productDoc => {
+    const data = productDoc.data();
+    products.push({
+      barcode: productDoc.id,
+      name: data.name || "Unnamed Product",
+      stock: Number(data.stock)
+    });
+  });
+
+  $("totalProducts").textContent = products.length;
+
+  const lowProducts = products.filter(p =>
+    Number.isFinite(p.stock) && p.stock <= 5
+  );
+
+  $("lowStock").textContent = lowProducts.length;
+  $("productCount").textContent = products.length + " products";
+
+  const list = $("inventoryList");
+  list.replaceChildren();
+
+  if(products.length === 0){
+    list.textContent = "No products have been added yet.";
+    return;
+  }
+
+  products.sort((a,b) => {
+    const aStock = Number.isFinite(a.stock) ? a.stock : -1;
+    const bStock = Number.isFinite(b.stock) ? b.stock : -1;
+    return aStock - bStock;
+  });
+
+  products.slice(0,8).forEach(product => {
+    const item = document.createElement("div");
+    item.className = "inventory-item";
+
+    const details = document.createElement("div");
+
+    const name = document.createElement("div");
+    name.className = "inventory-name";
+    name.textContent = product.name;
+
+    const code = document.createElement("div");
+    code.className = "inventory-code";
+    code.textContent = "Barcode: " + product.barcode;
+
+    details.append(name,code);
+
+    const stock = document.createElement("div");
+    stock.className = "stock-number";
+
+    if(!Number.isFinite(product.stock)){
+      stock.textContent = "Unknown";
+      stock.classList.add("out");
+    }else{
+      stock.textContent = product.stock + " units";
+
+      if(product.stock === 0){
+        stock.classList.add("out");
+      }else if(product.stock <= 5){
+        stock.classList.add("low");
+      }
+    }
+
+    item.append(details,stock);
+    list.appendChild(item);
+  });
+}
+
+function stopListeners(){
+  if(unsubscribeOrders){
+    unsubscribeOrders();
+    unsubscribeOrders = null;
+  }
+  if(unsubscribeProducts){
+    unsubscribeProducts();
+    unsubscribeProducts = null;
+  }
+}
+
+onAuthStateChanged(auth, async user => {
+  if(checkingProfile) return;
+  checkingProfile = true;
+  verified = false;
+
+  try{
+    if(!user){
+      window.location.replace("employee.html");
+      return;
+    }
+
+    const profile = await getDoc(doc(db,"users",user.uid));
+
+    if(!profile.exists() ||
+       profile.data().role !== "employee" ||
+       profile.data().storeId !== STORE_ID){
+
+      $("storeInfo").textContent = "Employee access denied.";
+      await signOut(auth);
+      window.location.replace("employee.html");
+      return;
+    }
+
+    verified = true;
+    $("storeInfo").textContent =
+      "Employee account verified  •  Store: " + STORE_ID;
+
+    stopListeners();
+
+    unsubscribeOrders = onSnapshot(
+      collection(db,"stores",STORE_ID,"orders"),
+      renderOrders,
+      error => {
+        console.error("Orders error:",error);
+        $("message").textContent =
+          "Could not load orders. Check Firestore Rules.";
+      }
+    );
+
+    unsubscribeProducts = onSnapshot(
+      collection(db,"stores",STORE_ID,"products"),
+      renderInventory,
+      error => {
+        console.error("Inventory error:",error);
+        $("inventoryList").textContent =
+          "Could not load inventory. Check Firestore Rules.";
+      }
+    );
+
+  }catch(error){
+    console.error("Dashboard error:",error);
+    $("storeInfo").textContent =
+      "Could not verify employee access. Please refresh.";
+  }finally{
+    checkingProfile = false;
+  }
+});
+
+$("logoutButton").addEventListener("click",async() => {
+  try{
+    stopListeners();
+    await signOut(auth);
+    window.location.replace("employee.html");
+  }catch(error){
+    console.error("Logout error:",error);
+    alert("Logout failed. Please try again.");
+  }
+});
+
+window.addEventListener("beforeunload",stopListeners);
+</script>
+</body>
+</html>

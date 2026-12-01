@@ -1,0 +1,224 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartScan Login</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;min-height:100vh;display:flex;align-items:center;
+ justify-content:center;padding:20px;font-family:Arial,sans-serif;
+ background:linear-gradient(135deg,#071426,#142c4d);color:white
+}
+.container{
+ width:100%;max-width:430px;background:white;color:#172033;
+ padding:32px;border-radius:22px;box-shadow:0 20px 60px #0005
+}
+.logo{text-align:center;color:#1769e0;font-size:29px;font-weight:bold}
+.subtitle{text-align:center;color:#778196;margin:8px 0 25px}
+.tabs{display:flex;gap:10px;margin-bottom:24px}
+.tabs button{
+ flex:1;padding:13px;border:1px solid #dce3ee;
+ border-radius:10px;background:#f2f5fa;font-weight:bold;cursor:pointer
+}
+.tabs button.active{background:#1769e0;color:white;border-color:#1769e0}
+label{display:block;font-weight:bold;margin:15px 0 7px}
+input{
+ width:100%;padding:14px;border:1px solid #d7deea;
+ border-radius:10px;font-size:15px
+}
+.action-btn,.create-btn{
+ width:100%;padding:15px;margin-top:16px;border-radius:10px;
+ font-size:16px;font-weight:bold;cursor:pointer
+}
+.action-btn{border:0;background:#1769e0;color:white}
+.create-btn{border:1px solid #1769e0;background:white;color:#1769e0}
+button:disabled{opacity:.6;cursor:not-allowed}
+#message{margin-top:15px;text-align:center;font-size:14px}
+.note{text-align:center;font-size:12px;color:#7d8797;margin-top:22px}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+ <div class="logo">SMARTSCAN</div>
+ <p class="subtitle">Smart Shopping, Simplified</p>
+
+ <div class="tabs">
+  <button id="customerTab" class="active" type="button">Customer</button>
+  <button id="employeeTab" type="button">Employee</button>
+ </div>
+
+ <form id="loginForm">
+  <label>Email Address</label>
+  <input id="email" type="email" placeholder="Enter your email" required>
+
+  <label>Password</label>
+  <input id="password" type="password"
+   placeholder="Enter your password" minlength="6" required>
+
+  <button class="action-btn" id="loginBtn" type="submit">
+   Customer Login
+  </button>
+
+  <button class="create-btn" id="createBtn" type="button">
+   Create Customer Account
+  </button>
+ </form>
+
+ <p id="message"></p>
+ <p class="note">SMARTSCAN CHECKOUT · SECURE LOGIN</p>
+
+</div>
+
+<script type="module">
+
+import {
+ auth,
+ authReady,
+ customerAuth,
+ customerAuthReady
+} from "./firebase.js";
+
+import {
+ signInWithEmailAndPassword,
+ createUserWithEmailAndPassword
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+let role = "customer";
+
+const customerTab = document.getElementById("customerTab");
+const employeeTab = document.getElementById("employeeTab");
+const loginBtn = document.getElementById("loginBtn");
+const createBtn = document.getElementById("createBtn");
+const message = document.getElementById("message");
+const emailInput = document.getElementById("email");
+const passwordInput = document.getElementById("password");
+
+function showMessage(text,color="#d12d2d"){
+ message.textContent = text;
+ message.style.color = color;
+}
+
+customerTab.addEventListener("click",()=>{
+ role = "customer";
+ customerTab.classList.add("active");
+ employeeTab.classList.remove("active");
+ loginBtn.textContent = "Customer Login";
+ createBtn.hidden = false;
+ showMessage("");
+});
+
+employeeTab.addEventListener("click",()=>{
+ role = "employee";
+ employeeTab.classList.add("active");
+ customerTab.classList.remove("active");
+ loginBtn.textContent = "Employee Login";
+ createBtn.hidden = true;
+ showMessage("Employee accounts are provided by the administrator.","#1769e0");
+});
+
+function getError(error){
+ const errors = {
+  "auth/invalid-credential":"Incorrect email or password.",
+  "auth/email-already-in-use":"This email is already registered. Please Login.",
+  "auth/weak-password":"Password must be at least 6 characters.",
+  "auth/invalid-email":"Please enter a valid email address.",
+  "auth/network-request-failed":"Network error. Please try again.",
+  "auth/operation-not-allowed":"Email/Password Login is not enabled in Firebase.",
+  "auth/too-many-requests":"Too many attempts. Please try again later."
+ };
+ return errors[error.code] || "Error: "+error.message;
+}
+
+function validateForm(){
+ if(!emailInput.checkValidity()){
+  showMessage("Please enter a valid email address.");
+  emailInput.focus();
+  return false;
+ }
+
+ if(passwordInput.value.length < 6){
+  showMessage("Password must be at least 6 characters.");
+  passwordInput.focus();
+  return false;
+ }
+
+ return true;
+}
+
+document.getElementById("loginForm").addEventListener("submit",async(e)=>{
+ e.preventDefault();
+
+ if(!validateForm()) return;
+
+ loginBtn.disabled = true;
+ createBtn.disabled = true;
+ showMessage("Please wait...","#1769e0");
+
+ try{
+  if(role === "customer"){
+   await customerAuthReady;
+   await signInWithEmailAndPassword(
+    customerAuth,
+    emailInput.value.trim(),
+    passwordInput.value
+   );
+
+   window.location.href = "customer.html";
+
+  }else{
+   await authReady;
+   await signInWithEmailAndPassword(
+    auth,
+    emailInput.value.trim(),
+    passwordInput.value
+   );
+
+   window.location.href = "employee.html";
+  }
+
+ }catch(error){
+  showMessage(getError(error));
+ }finally{
+  loginBtn.disabled = false;
+  createBtn.disabled = false;
+ }
+});
+
+createBtn.addEventListener("click",async()=>{
+ if(role !== "customer") return;
+ if(!validateForm()) return;
+
+ createBtn.disabled = true;
+ loginBtn.disabled = true;
+ showMessage("Creating your account...","#1769e0");
+
+ try{
+  await customerAuthReady;
+
+  await createUserWithEmailAndPassword(
+   customerAuth,
+   emailInput.value.trim(),
+   passwordInput.value
+  );
+
+  showMessage("Account created successfully! Opening dashboard...","green");
+
+  window.location.href = "customer.html";
+
+ }catch(error){
+  showMessage(getError(error));
+ }finally{
+  createBtn.disabled = false;
+  loginBtn.disabled = false;
+ }
+});
+
+</script>
+</body>
+</html>
