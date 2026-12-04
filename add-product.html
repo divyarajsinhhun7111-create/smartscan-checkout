@@ -7,44 +7,308 @@
 <title>SmartScan - Add Product</title>
 
 <style>
-*{box-sizing:border-box}
-body{margin:0;padding:25px 15px;font-family:Arial,sans-serif;background:#0b1220;color:#f4f7fb}
-.container{max-width:550px;margin:20px auto;padding:25px;background:#111c30;border:1px solid #29364b;border-radius:16px}
-h1{color:#a3e635;font-size:25px}
-p{color:#a9b7cc;line-height:1.5}
-label{display:block;margin:16px 0 7px}
-input{width:100%;padding:12px;border-radius:8px;border:1px solid #3b4a61;background:#0b1220;color:white;font-size:16px}
-button,.back{display:inline-block;margin-top:20px;padding:12px 16px;border:none;border-radius:8px;background:#a3e635;color:#17210b;font-weight:bold;text-decoration:none;cursor:pointer}
-button:disabled{opacity:.5;cursor:not-allowed}
-.back{background:#29364b;color:white;margin-left:6px}
-#message{margin-top:18px}
+* {
+  box-sizing: border-box;
+}
+
+:root {
+  --bg: #090817;
+  --panel: #151329;
+  --panel-light: #201b3d;
+  --purple: #8b5cf6;
+  --neon: #c084fc;
+  --text: #f5f3ff;
+  --muted: #aaa4c5;
+  --border: #393052;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  padding: 30px 16px;
+  font-family: Arial, sans-serif;
+  color: var(--text);
+  background:
+    radial-gradient(circle at 15% 10%, #38206b55, transparent 35%),
+    radial-gradient(circle at 90% 90%, #6d28d933, transparent 35%),
+    var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.container {
+  width: 100%;
+  max-width: 560px;
+  padding: 30px;
+  background: rgba(21, 19, 41, 0.96);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  box-shadow: 0 0 35px #8b5cf622;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 28px;
+}
+
+.brand-icon {
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #7c3aed, #c084fc);
+  color: white;
+  font-size: 23px;
+  font-weight: bold;
+  box-shadow: 0 0 20px #a855f755;
+}
+
+.brand-name {
+  font-size: 20px;
+  font-weight: bold;
+  letter-spacing: 0.5px;
+}
+
+.brand-subtitle {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+h1 {
+  margin: 0 0 8px;
+  font-size: 27px;
+  color: white;
+}
+
+.subtitle {
+  margin: 0 0 24px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.access-box {
+  padding: 13px 15px;
+  margin-bottom: 22px;
+  background: #201b3d;
+  border: 1px solid #49366d;
+  border-radius: 10px;
+  color: #d8b4fe;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.form-section {
+  margin-top: 8px;
+}
+
+label {
+  display: block;
+  margin: 17px 0 8px;
+  color: #e9ddff;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+input {
+  width: 100%;
+  padding: 14px;
+  border-radius: 10px;
+  border: 1px solid #44385f;
+  background: #0d0b1b;
+  color: white;
+  font-size: 15px;
+  outline: none;
+  transition: 0.2s;
+}
+
+input::placeholder {
+  color: #77718e;
+}
+
+input:focus {
+  border-color: var(--neon);
+  box-shadow: 0 0 0 3px #a855f722;
+}
+
+input:disabled {
+  opacity: 0.6;
+}
+
+.button-row {
+  display: flex;
+  gap: 12px;
+  margin-top: 25px;
+}
+
+button, .back {
+  min-height: 46px;
+  padding: 13px 17px;
+  border: none;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: bold;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+button {
+  flex: 1;
+  color: white;
+  background: linear-gradient(135deg, #7c3aed, #a855f7);
+  box-shadow: 0 5px 18px #8b5cf644;
+}
+
+button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 7px 22px #a855f766;
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.back {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #e9ddff;
+  background: #292342;
+  border: 1px solid #493b68;
+}
+
+.back:hover {
+  background: #382c57;
+}
+
+#message {
+  min-height: 20px;
+  margin-top: 20px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.footer {
+  margin-top: 25px;
+  padding-top: 17px;
+  border-top: 1px solid #302945;
+  color: #77718e;
+  text-align: center;
+  font-size: 11px;
+}
+
+@media(max-width: 480px) {
+  body {
+    padding: 18px 12px;
+  }
+
+  .container {
+    padding: 23px 18px;
+  }
+
+  h1 {
+    font-size: 24px;
+  }
+
+  .button-row {
+    flex-direction: column;
+  }
+
+  button, .back {
+    width: 100%;
+  }
+}
 </style>
 </head>
 
 <body>
+
 <div class="container">
-<h1>SmartScan Checkout</h1>
-<h2>Add New Product</h2>
-<p id="accessStatus">Checking employee access...</p>
 
-<form id="productForm" hidden>
-<label for="barcode">Product Barcode</label>
-<input id="barcode" required placeholder="Enter barcode number">
+  <div class="brand">
+    <div class="brand-icon">S</div>
+    <div>
+      <div class="brand-name">SmartScan</div>
+      <div class="brand-subtitle">SMART CHECKOUT SYSTEM</div>
+    </div>
+  </div>
 
-<label for="name">Product Name</label>
-<input id="name" required placeholder="Enter product name">
+  <h1>Add New Product</h1>
+  <p class="subtitle">
+    Register a product in your store inventory by entering its barcode and product details.
+  </p>
 
-<label for="price">Selling Price (₹)</label>
-<input id="price" type="number" min="0.01" step="0.01" required placeholder="Enter price">
+  <div class="access-box">
+    <p id="accessStatus">Checking employee access...</p>
+  </div>
 
-<label for="stock">Available Stock</label>
-<input id="stock" type="number" min="0" step="1" required placeholder="Enter stock quantity">
+  <form id="productForm" hidden>
 
-<button type="submit" id="saveButton">Save Product</button>
-<a class="back" href="dashboard.html">Back to Dashboard</a>
-</form>
+    <div class="form-section">
 
-<p id="message" role="status"></p>
+      <label for="barcode">Product Barcode</label>
+      <input
+        id="barcode"
+        required
+        placeholder="Enter barcode number"
+      >
+
+      <label for="name">Product Name</label>
+      <input
+        id="name"
+        required
+        placeholder="Enter product name"
+      >
+
+      <label for="price">Selling Price (₹)</label>
+      <input
+        id="price"
+        type="number"
+        min="0.01"
+        step="0.01"
+        required
+        placeholder="Enter selling price"
+      >
+
+      <label for="stock">Available Stock</label>
+      <input
+        id="stock"
+        type="number"
+        min="0"
+        step="1"
+        required
+        placeholder="Enter stock quantity"
+      >
+
+    </div>
+
+    <div class="button-row">
+      <button type="submit" id="saveButton">
+        Save Product
+      </button>
+
+      <a class="back" href="dashboard.html">
+        ← Back to Dashboard
+      </a>
+    </div>
+
+  </form>
+
+  <p id="message" role="status"></p>
+
+  <div class="footer">
+    SmartScan Checkout System · Employee Panel
+  </div>
+
 </div>
 
 <script type="module">
@@ -127,7 +391,7 @@ form.addEventListener("submit",async(event)=>{
   }
 
   saveButton.disabled=true;
-  message.style.color="#a9b7cc";
+  message.style.color="#c4b5fd";
   message.textContent="Saving product...";
 
   try{
@@ -148,7 +412,7 @@ form.addEventListener("submit",async(event)=>{
       createdAt:new Date()
     });
 
-    message.style.color="#a3e635";
+    message.style.color="#c084fc";
     message.textContent="Product saved successfully in Firebase!";
     form.reset();
 
@@ -163,5 +427,6 @@ form.addEventListener("submit",async(event)=>{
   }
 });
 </script>
+
 </body>
 </html>

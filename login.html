@@ -4,74 +4,529 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SmartScan Login</title>
+<title>SmartScan | Login</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
 <style>
-*{box-sizing:border-box}
+*{
+ box-sizing:border-box;
+}
+
+:root{
+ --purple:#a855f7;
+ --pink:#d946ef;
+ --blue:#6366f1;
+ --text:#f8f7ff;
+ --muted:#aaa4c4;
+}
+
 body{
- margin:0;min-height:100vh;display:flex;align-items:center;
- justify-content:center;padding:20px;font-family:Arial,sans-serif;
- background:linear-gradient(135deg,#071426,#142c4d);color:white
+ margin:0;
+ min-height:100vh;
+ padding:30px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ font-family:'DM Sans',Arial,sans-serif;
+ color:var(--text);
+ background:
+ radial-gradient(ellipse at 12% 20%,#54208055,transparent 40%),
+ radial-gradient(ellipse at 90% 80%,#4c1d9555,transparent 40%),
+ linear-gradient(135deg,#09051a,#100b27 55%,#08091d);
+ overflow-x:hidden;
 }
-.container{
- width:100%;max-width:430px;background:white;color:#172033;
- padding:32px;border-radius:22px;box-shadow:0 20px 60px #0005
+
+.background-glow{
+ position:fixed;
+ width:420px;
+ height:420px;
+ border-radius:50%;
+ filter:blur(110px);
+ opacity:.18;
+ pointer-events:none;
 }
-.logo{text-align:center;color:#1769e0;font-size:29px;font-weight:bold}
-.subtitle{text-align:center;color:#778196;margin:8px 0 25px}
-.tabs{display:flex;gap:10px;margin-bottom:24px}
+
+.glow-one{
+ background:#a855f7;
+ top:-180px;
+ left:-100px;
+}
+
+.glow-two{
+ background:#ec4899;
+ bottom:-200px;
+ right:-100px;
+}
+
+.main{
+ width:100%;
+ max-width:1120px;
+ min-height:650px;
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ border:1px solid #ffffff20;
+ border-radius:28px;
+ overflow:hidden;
+ background:#ffffff08;
+ box-shadow:0 30px 100px #0008;
+ backdrop-filter:blur(20px);
+ position:relative;
+ z-index:1;
+}
+
+.left-panel{
+ padding:55px 48px;
+ display:flex;
+ flex-direction:column;
+ justify-content:space-between;
+ background:
+ radial-gradient(circle at 15% 85%,#a855f733,transparent 40%),
+ linear-gradient(145deg,#1c1038,#100b25);
+ border-right:1px solid #ffffff15;
+}
+
+.brand{
+ display:flex;
+ align-items:center;
+ gap:13px;
+}
+
+.brand-icon{
+ width:52px;
+ height:52px;
+ border-radius:16px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ font-size:27px;
+ background:linear-gradient(135deg,#a855f7,#ec4899);
+ box-shadow:0 8px 30px #a855f755;
+}
+
+.brand-name{
+ font-size:22px;
+ font-weight:800;
+ letter-spacing:1px;
+}
+
+.brand-name span{
+ color:#d879ff;
+}
+
+.tagline{
+ color:#b9a8d7;
+ font-size:12px;
+ margin-top:3px;
+}
+
+.hero{
+ margin:45px 0;
+}
+
+.eyebrow{
+ display:inline-block;
+ padding:8px 13px;
+ border:1px solid #c084fc55;
+ border-radius:30px;
+ color:#dfb6ff;
+ background:#a855f71a;
+ font-size:11px;
+ font-weight:700;
+ letter-spacing:1.2px;
+}
+
+.hero h1{
+ font-size:43px;
+ line-height:1.16;
+ margin:23px 0 15px;
+ letter-spacing:-1.5px;
+}
+
+.hero h1 span{
+ background:linear-gradient(90deg,#c084fc,#f0abfc,#f9a8d4);
+ -webkit-background-clip:text;
+ background-clip:text;
+ color:transparent;
+}
+
+.hero-description{
+ max-width:390px;
+ color:#b7accd;
+ font-size:14px;
+ line-height:1.8;
+}
+
+.features{
+ display:grid;
+ gap:17px;
+ margin-top:38px;
+}
+
+.feature{
+ display:flex;
+ align-items:center;
+ gap:14px;
+}
+
+.feature-icon{
+ width:43px;
+ height:43px;
+ flex-shrink:0;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ border:1px solid #c084fc40;
+ border-radius:13px;
+ background:#a855f71b;
+ font-size:19px;
+}
+
+.feature strong{
+ display:block;
+ font-size:13px;
+ margin-bottom:4px;
+}
+
+.feature small{
+ color:#a99cbd;
+ font-size:11px;
+}
+
+.left-footer{
+ color:#817596;
+ font-size:11px;
+}
+
+.right-panel{
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ padding:48px 42px;
+ background:linear-gradient(145deg,#160d2b99,#0d102599);
+}
+
+.login-card{
+ width:100%;
+ max-width:390px;
+}
+
+.mobile-brand{
+ display:none;
+}
+
+.welcome{
+ margin-bottom:26px;
+}
+
+.welcome h2{
+ font-size:27px;
+ margin:0 0 8px;
+ letter-spacing:-.5px;
+}
+
+.welcome p{
+ margin:0;
+ color:var(--muted);
+ font-size:13px;
+ line-height:1.6;
+}
+
+.tabs{
+ display:flex;
+ gap:7px;
+ padding:5px;
+ border:1px solid #ffffff15;
+ border-radius:13px;
+ background:#08061799;
+ margin-bottom:25px;
+}
+
 .tabs button{
- flex:1;padding:13px;border:1px solid #dce3ee;
- border-radius:10px;background:#f2f5fa;font-weight:bold;cursor:pointer
+ flex:1;
+ padding:13px 8px;
+ border:0;
+ border-radius:9px;
+ background:transparent;
+ color:#a9a1c2;
+ font-family:inherit;
+ font-weight:700;
+ font-size:13px;
+ cursor:pointer;
+ transition:.25s;
 }
-.tabs button.active{background:#1769e0;color:white;border-color:#1769e0}
-label{display:block;font-weight:bold;margin:15px 0 7px}
-input{
- width:100%;padding:14px;border:1px solid #d7deea;
- border-radius:10px;font-size:15px
+
+.tabs button.active{
+ color:white;
+ background:linear-gradient(110deg,#9333ea,#c026d3);
+ box-shadow:0 5px 20px #a855f755;
 }
+
+label{
+ display:block;
+ margin:17px 0 8px;
+ font-size:12px;
+ color:#e7ddf8;
+ font-weight:700;
+}
+
+.input-wrap{
+ position:relative;
+}
+
+.input-wrap input{
+ width:100%;
+ padding:15px 15px;
+ border:1px solid #ffffff20;
+ border-radius:11px;
+ background:#080617aa;
+ color:white;
+ font-family:inherit;
+ font-size:13px;
+ outline:none;
+ transition:.2s;
+}
+
+.input-wrap input:focus{
+ border-color:#c084fc;
+ box-shadow:0 0 0 3px #a855f722;
+}
+
+.input-wrap input::placeholder{
+ color:#817795;
+}
+
+.password-wrap input{
+ padding-right:65px;
+}
+
+.show-password{
+ position:absolute;
+ right:13px;
+ top:50%;
+ transform:translateY(-50%);
+ border:0;
+ background:transparent;
+ color:#d8a5ff;
+ font-size:11px;
+ font-weight:700;
+ cursor:pointer;
+}
+
 .action-btn,.create-btn{
- width:100%;padding:15px;margin-top:16px;border-radius:10px;
- font-size:16px;font-weight:bold;cursor:pointer
+ width:100%;
+ min-height:49px;
+ border-radius:11px;
+ margin-top:20px;
+ font-family:inherit;
+ font-size:13px;
+ font-weight:800;
+ cursor:pointer;
+ transition:.2s;
 }
-.action-btn{border:0;background:#1769e0;color:white}
-.create-btn{border:1px solid #1769e0;background:white;color:#1769e0}
-button:disabled{opacity:.6;cursor:not-allowed}
-#message{margin-top:15px;text-align:center;font-size:14px}
-.note{text-align:center;font-size:12px;color:#7d8797;margin-top:22px}
+
+.action-btn{
+ border:0;
+ color:white;
+ background:linear-gradient(105deg,#9333ea,#c026d3,#db2777);
+ box-shadow:0 8px 25px #a855f744;
+}
+
+.action-btn:hover{
+ filter:brightness(1.15);
+ transform:translateY(-1px);
+}
+
+.create-btn{
+ margin-top:11px;
+ border:1px solid #c084fc66;
+ color:#e7c5ff;
+ background:#a855f710;
+}
+
+.create-btn:hover{
+ background:#a855f725;
+}
+
+button:disabled{
+ opacity:.55;
+ cursor:not-allowed;
+ transform:none;
+}
+
+#message{
+ min-height:20px;
+ margin:17px 0 0;
+ text-align:center;
+ font-size:12px;
+ line-height:1.5;
+}
+
+.security-note{
+ margin-top:27px;
+ padding-top:18px;
+ border-top:1px solid #ffffff15;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ gap:7px;
+ color:#8f85a8;
+ font-size:10px;
+ letter-spacing:.7px;
+}
+
+@media(max-width:850px){
+ body{padding:18px}
+ .main{
+  max-width:480px;
+  min-height:auto;
+  grid-template-columns:1fr;
+ }
+ .left-panel{display:none}
+ .right-panel{padding:40px 30px}
+ .mobile-brand{
+  display:block;
+  text-align:center;
+  margin-bottom:30px;
+ }
+ .mobile-brand .brand-icon{
+  margin:0 auto 12px;
+ }
+ .mobile-brand .brand-name{font-size:23px}
+}
+
+@media(max-width:420px){
+ body{padding:12px}
+ .main{border-radius:21px}
+ .right-panel{padding:32px 21px}
+ .welcome h2{font-size:24px}
+}
 </style>
 </head>
 
 <body>
-<div class="container">
 
- <div class="logo">SMARTSCAN</div>
- <p class="subtitle">Smart Shopping, Simplified</p>
+<div class="background-glow glow-one"></div>
+<div class="background-glow glow-two"></div>
 
- <div class="tabs">
-  <button id="customerTab" class="active" type="button">Customer</button>
-  <button id="employeeTab" type="button">Employee</button>
- </div>
+<div class="main">
 
- <form id="loginForm">
-  <label>Email Address</label>
-  <input id="email" type="email" placeholder="Enter your email" required>
+ <section class="left-panel">
 
-  <label>Password</label>
-  <input id="password" type="password"
-   placeholder="Enter your password" minlength="6" required>
+  <div class="brand">
+   <div class="brand-icon">🛒</div>
+   <div>
+    <div class="brand-name">SMART<span>SCAN</span></div>
+    <div class="tagline">Smart Shopping, Simplified</div>
+   </div>
+  </div>
 
-  <button class="action-btn" id="loginBtn" type="submit">
-   Customer Login
-  </button>
+  <div class="hero">
 
-  <button class="create-btn" id="createBtn" type="button">
-   Create Customer Account
-  </button>
- </form>
+   <div class="eyebrow">NEXT GENERATION CHECKOUT</div>
 
- <p id="message"></p>
- <p class="note">SMARTSCAN CHECKOUT · SECURE LOGIN</p>
+   <h1>Shopping made<br><span>smarter & faster.</span></h1>
+
+   <p class="hero-description">
+    Experience a smarter way to shop. Scan products,
+    manage your cart and enjoy a seamless checkout experience.
+   </p>
+
+   <div class="features">
+
+    <div class="feature">
+     <div class="feature-icon">⚡</div>
+     <div>
+      <strong>Fast Checkout</strong>
+      <small>Scan products and build your cart quickly</small>
+     </div>
+    </div>
+
+    <div class="feature">
+     <div class="feature-icon">🛡️</div>
+     <div>
+      <strong>Secure Access</strong>
+      <small>Separate access for customers and employees</small>
+     </div>
+    </div>
+
+    <div class="feature">
+     <div class="feature-icon">✦</div>
+     <div>
+      <strong>Smart Experience</strong>
+      <small>A modern shopping experience on every device</small>
+     </div>
+    </div>
+
+   </div>
+  </div>
+
+  <div class="left-footer">
+   © SmartScan Checkout · All rights reserved
+  </div>
+
+ </section>
+
+ <section class="right-panel">
+
+  <div class="login-card">
+
+   <div class="mobile-brand">
+    <div class="brand-icon">🛒</div>
+    <div class="brand-name">SMART<span style="color:#d879ff">SCAN</span></div>
+    <div class="tagline">Smart Shopping, Simplified</div>
+   </div>
+
+   <div class="welcome">
+    <h2>Welcome Back!</h2>
+    <p>Sign in to continue to your SmartScan account.</p>
+   </div>
+
+   <div class="tabs">
+    <button id="customerTab" class="active" type="button">Customer</button>
+    <button id="employeeTab" type="button">Employee</button>
+   </div>
+
+   <form id="loginForm">
+
+    <label for="email">Email Address</label>
+    <div class="input-wrap">
+     <input id="email" type="email"
+      placeholder="Enter your email"
+      autocomplete="username" required>
+    </div>
+
+    <label for="password">Password</label>
+    <div class="input-wrap password-wrap">
+     <input id="password" type="password"
+      placeholder="Enter your password"
+      minlength="6"
+      autocomplete="current-password" required>
+     <button class="show-password" id="togglePassword" type="button">Show</button>
+    </div>
+
+    <button class="action-btn" id="loginBtn" type="submit">
+     Customer Login
+    </button>
+
+    <button class="create-btn" id="createBtn" type="button">
+     Create Customer Account
+    </button>
+
+   </form>
+
+   <p id="message" aria-live="polite"></p>
+
+   <div class="security-note">
+    <span>🔒</span>
+    SECURE LOGIN · SMARTSCAN CHECKOUT
+   </div>
+
+  </div>
+
+ </section>
 
 </div>
 
@@ -89,50 +544,59 @@ import {
  createUserWithEmailAndPassword
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
-let role = "customer";
+let role="customer";
 
-const customerTab = document.getElementById("customerTab");
-const employeeTab = document.getElementById("employeeTab");
-const loginBtn = document.getElementById("loginBtn");
-const createBtn = document.getElementById("createBtn");
-const message = document.getElementById("message");
-const emailInput = document.getElementById("email");
-const passwordInput = document.getElementById("password");
+const customerTab=document.getElementById("customerTab");
+const employeeTab=document.getElementById("employeeTab");
+const loginBtn=document.getElementById("loginBtn");
+const createBtn=document.getElementById("createBtn");
+const message=document.getElementById("message");
+const emailInput=document.getElementById("email");
+const passwordInput=document.getElementById("password");
 
-function showMessage(text,color="#d12d2d"){
- message.textContent = text;
- message.style.color = color;
+function showMessage(text,color="#fca5a5"){
+ message.textContent=text;
+ message.style.color=color;
 }
 
 customerTab.addEventListener("click",()=>{
- role = "customer";
+ role="customer";
  customerTab.classList.add("active");
  employeeTab.classList.remove("active");
- loginBtn.textContent = "Customer Login";
- createBtn.hidden = false;
+ loginBtn.textContent="Customer Login";
+ createBtn.hidden=false;
  showMessage("");
 });
 
 employeeTab.addEventListener("click",()=>{
- role = "employee";
+ role="employee";
  employeeTab.classList.add("active");
  customerTab.classList.remove("active");
- loginBtn.textContent = "Employee Login";
- createBtn.hidden = true;
- showMessage("Employee accounts are provided by the administrator.","#1769e0");
+ loginBtn.textContent="Employee Login";
+ createBtn.hidden=true;
+ showMessage(
+  "Employee accounts are provided by the administrator.",
+  "#c4b5fd"
+ );
+});
+
+document.getElementById("togglePassword").addEventListener("click",()=>{
+ const show=passwordInput.type==="password";
+ passwordInput.type=show?"text":"password";
+ document.getElementById("togglePassword").textContent=show?"Hide":"Show";
 });
 
 function getError(error){
- const errors = {
+ const errors={
   "auth/invalid-credential":"Incorrect email or password.",
-  "auth/email-already-in-use":"This email is already registered. Please Login.",
+  "auth/email-already-in-use":"This email is already registered. Please login.",
   "auth/weak-password":"Password must be at least 6 characters.",
   "auth/invalid-email":"Please enter a valid email address.",
   "auth/network-request-failed":"Network error. Please try again.",
   "auth/operation-not-allowed":"Email/Password Login is not enabled in Firebase.",
   "auth/too-many-requests":"Too many attempts. Please try again later."
  };
- return errors[error.code] || "Error: "+error.message;
+ return errors[error.code]||"Something went wrong. Please try again.";
 }
 
 function validateForm(){
@@ -142,7 +606,7 @@ function validateForm(){
   return false;
  }
 
- if(passwordInput.value.length < 6){
+ if(passwordInput.value.length<6){
   showMessage("Password must be at least 6 characters.");
   passwordInput.focus();
   return false;
@@ -154,49 +618,51 @@ function validateForm(){
 document.getElementById("loginForm").addEventListener("submit",async(e)=>{
  e.preventDefault();
 
- if(!validateForm()) return;
+ if(!validateForm())return;
 
- loginBtn.disabled = true;
- createBtn.disabled = true;
- showMessage("Please wait...","#1769e0");
+ loginBtn.disabled=true;
+ createBtn.disabled=true;
+ showMessage("Signing in...","#c4b5fd");
 
  try{
-  if(role === "customer"){
+  if(role==="customer"){
    await customerAuthReady;
+
    await signInWithEmailAndPassword(
     customerAuth,
     emailInput.value.trim(),
     passwordInput.value
    );
 
-   window.location.href = "customer.html";
+   window.location.href="customer.html";
 
   }else{
    await authReady;
+
    await signInWithEmailAndPassword(
     auth,
     emailInput.value.trim(),
     passwordInput.value
    );
 
-   window.location.href = "employee.html";
+   window.location.href="employee.html";
   }
 
  }catch(error){
   showMessage(getError(error));
  }finally{
-  loginBtn.disabled = false;
-  createBtn.disabled = false;
+  loginBtn.disabled=false;
+  createBtn.disabled=false;
  }
 });
 
 createBtn.addEventListener("click",async()=>{
- if(role !== "customer") return;
- if(!validateForm()) return;
+ if(role!=="customer")return;
+ if(!validateForm())return;
 
- createBtn.disabled = true;
- loginBtn.disabled = true;
- showMessage("Creating your account...","#1769e0");
+ createBtn.disabled=true;
+ loginBtn.disabled=true;
+ showMessage("Creating your account...","#c4b5fd");
 
  try{
   await customerAuthReady;
@@ -207,18 +673,18 @@ createBtn.addEventListener("click",async()=>{
    passwordInput.value
   );
 
-  showMessage("Account created successfully! Opening dashboard...","green");
-
-  window.location.href = "customer.html";
+  showMessage("Account created successfully!","#86efac");
+  window.location.href="customer.html";
 
  }catch(error){
   showMessage(getError(error));
  }finally{
-  createBtn.disabled = false;
-  loginBtn.disabled = false;
+  createBtn.disabled=false;
+  loginBtn.disabled=false;
  }
 });
 
 </script>
+
 </body>
 </html>
