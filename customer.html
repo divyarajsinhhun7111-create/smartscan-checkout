@@ -186,6 +186,38 @@ input:focus{border-color:#c084fc}
 
 .product button{width:100%;margin-top:10px}
 
+.scan-result{
+  display:none;
+  background:linear-gradient(135deg,#281449,#17102c);
+  border:1px solid #a855f7;
+  border-radius:14px;
+  padding:17px;
+  margin:15px 0;
+}
+
+.scan-result h3{
+  font-size:19px;
+  margin:0 0 12px;
+  color:#f5d0fe;
+  overflow-wrap:anywhere;
+}
+
+.scan-result p{
+  color:var(--muted);
+  margin:9px 0;
+  font-size:14px;
+}
+
+.scan-result .price{
+  font-size:22px!important;
+}
+
+#addScannedProduct{
+  width:100%;
+  margin-top:12px;
+  padding:14px;
+}
+
 .cart-item{
   display:flex;
   justify-content:space-between;
@@ -320,7 +352,7 @@ input:focus{border-color:#c084fc}
 
 <section class="hero">
   <h1>Smart Checkout</h1>
-  <p>Scan products, add them to your cart and complete your checkout.</p>
+  <p>Scan products, review their details and add them to your cart.</p>
 </section>
 
 <div class="layout">
@@ -343,6 +375,14 @@ input:focus{border-color:#c084fc}
   </div>
 
   <p id="status">Loading your store products...</p>
+
+  <div id="scanResult" class="scan-result" aria-live="polite">
+    <h3 id="scanProductName"></h3>
+    <p id="scanProductBarcode"></p>
+    <p class="price" id="scanProductPrice"></p>
+    <p id="scanProductStock"></p>
+    <button id="addScannedProduct">Add to Cart</button>
+  </div>
 
   <div class="section-head">
     <h2 style="margin:8px 0">Available Products</h2>
@@ -420,6 +460,7 @@ const payButton=document.getElementById("payButton");
 
 let products=[];
 let cart=[];
+let selectedScannedProduct=null;
 let scanner=null;
 let scannerRunning=false;
 let handlingScan=false;
@@ -534,17 +575,61 @@ function findProduct(code){
 }
 
 
+function showScannedProductDetails(product){
+
+  selectedScannedProduct=product;
+
+  document.getElementById("scanProductName").textContent=
+    product.name||"Unnamed Product";
+
+  document.getElementById("scanProductBarcode").textContent=
+    "Barcode: "+(product.barcode||product.id);
+
+  document.getElementById("scanProductPrice").textContent=
+    "Price: ₹"+Number(product.price??0).toFixed(2);
+
+  const stock=Number(product.stock??0);
+
+  document.getElementById("scanProductStock").textContent=
+    "Available Stock: "+stock;
+
+  const addButton=document.getElementById("addScannedProduct");
+  addButton.disabled=stock<=0;
+  addButton.textContent=stock>0?"Add to Cart":"Out of Stock";
+
+  document.getElementById("scanResult").style.display="block";
+
+  document.getElementById("scanResult").scrollIntoView({
+    behavior:"smooth",
+    block:"nearest"
+  });
+
+}
+
+
 function searchBarcode(code){
 
-  const product=findProduct(code);
+  const clean=String(code).trim();
+
+  if(!clean){
+    statusText.textContent="Please enter a barcode number.";
+    return;
+  }
+
+  const product=findProduct(clean);
 
   if(!product){
+    selectedScannedProduct=null;
+    document.getElementById("scanResult").style.display="none";
     statusText.textContent="Product not found. Check the barcode.";
     return;
   }
 
-  addToCart(product);
-  statusText.textContent=product.name+" added to cart.";
+  showScannedProductDetails(product);
+
+  statusText.textContent=
+    "Product found. Review the details, then tap Add to Cart.";
+
   document.getElementById("barcodeInput").value="";
 
 }
@@ -571,6 +656,23 @@ document.getElementById("filterInput").addEventListener("input",event=>{
 });
 
 
+document.getElementById("addScannedProduct").addEventListener("click",()=>{
+
+  if(!selectedScannedProduct)return;
+
+  const added=addToCart(selectedScannedProduct);
+
+  if(added){
+    statusText.textContent=
+      selectedScannedProduct.name+" added to cart.";
+
+    document.getElementById("scanResult").style.display="none";
+    selectedScannedProduct=null;
+  }
+
+});
+
+
 function addToCart(product){
 
   const stock=Number(product.stock??0);
@@ -578,14 +680,14 @@ function addToCart(product){
 
   if(stock<=0){
     statusText.textContent="This product is out of stock.";
-    return;
+    return false;
   }
 
   if(found){
 
     if(found.quantity>=stock){
       statusText.textContent="Available stock limit reached.";
-      return;
+      return false;
     }
 
     found.quantity++;
@@ -597,6 +699,7 @@ function addToCart(product){
   }
 
   renderCart();
+  return true;
 
 }
 
