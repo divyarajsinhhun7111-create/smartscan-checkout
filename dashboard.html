@@ -1,4 +1,14 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartScan - Employee Dashboard</title>
+
+<script src="https://unpkg.com/html5-qrcode"></script>
+
+<style>
 :root{
   --bg:#09051a;
   --panel:#17102c;
@@ -6,8 +16,8 @@
   --border:#493467;
   --text:#f5f3ff;
   --muted:#a99abd;
-  --green:#d8a5ff;
-  --green2:#a855f7;
+  --purple:#d8a5ff;
+  --purple2:#a855f7;
   --red:#fb7185;
   --yellow:#fbbf24;
 }
@@ -17,13 +27,12 @@
 body{
   margin:0;
   font-family:Inter,Arial,sans-serif;
-  background:
-    radial-gradient(circle at 10% 10%,#54218b33,transparent 30%),
-    var(--bg);
+  background:radial-gradient(circle at 10% 10%,#54218b33,transparent 30%),var(--bg);
   color:var(--text);
 }
 
-button,a{font:inherit}
+button,input{font:inherit}
+button{cursor:pointer}
 
 .layout{display:flex;min-height:100vh}
 
@@ -49,9 +58,7 @@ button,a{font:inherit}
   width:40px;height:40px;border-radius:12px;
   display:grid;place-items:center;
   background:linear-gradient(135deg,#9333ea,#ec4899);
-  color:white;
   font-weight:900;font-size:20px;
-  box-shadow:0 0 20px #a855f755;
 }
 
 .brand h2{font-size:18px;margin:0}
@@ -66,8 +73,7 @@ button,a{font:inherit}
   display:flex;align-items:center;gap:12px;
   padding:12px 13px;margin:5px 0;
   border-radius:10px;text-decoration:none;
-  color:#c4b5d8;font-size:14px;
-  transition:.2s;
+  color:#c4b5d8;font-size:14px;cursor:pointer;
 }
 
 .nav a:hover,.nav a.active{
@@ -81,6 +87,7 @@ button,a{font:inherit}
 }
 
 .nav-icon{width:20px;text-align:center;font-size:17px}
+
 .sidebar-bottom{margin-top:auto}
 
 .sidebar-note{
@@ -89,8 +96,8 @@ button,a{font:inherit}
   border-radius:12px;padding:14px;margin-top:20px;
 }
 
-.sidebar-note strong{font-size:12px;color:#d8a5ff}
-.sidebar-note p{font-size:11px;color:var(--muted);line-height:1.5;margin:7px 0 0}
+.sidebar-note strong{font-size:12px;color:var(--purple)}
+.sidebar-note p{font-size:11px;color:var(--muted);line-height:1.5}
 
 .main{flex:1;min-width:0}
 
@@ -103,6 +110,7 @@ button,a{font:inherit}
 
 .topbar h1{font-size:20px;margin:0}
 .topbar p{font-size:12px;color:var(--muted);margin:5px 0 0}
+
 .top-actions{display:flex;align-items:center;gap:12px}
 
 .store-pill{
@@ -113,23 +121,19 @@ button,a{font:inherit}
 
 .logout{
   border:1px solid #7f1d3d;
-  background:#351426;
-  color:#fda4af;padding:10px 14px;
-  border-radius:9px;cursor:pointer;font-weight:bold;
-  transition:.2s;
+  background:#351426;color:#fda4af;
+  padding:10px 14px;border-radius:9px;font-weight:bold;
 }
-
-.logout:hover{background:#512039}
 
 .content{padding:28px 30px;max-width:1500px;margin:auto}
 
 .welcome{
-  display:flex;justify-content:space-between;align-items:center;
-  gap:15px;margin-bottom:24px;
+  display:flex;justify-content:space-between;
+  align-items:center;gap:15px;margin-bottom:24px;
 }
 
 .welcome h2{font-size:23px;margin:0}
-.welcome p{color:var(--muted);font-size:13px;margin:7px 0 0}
+.welcome p{color:var(--muted);font-size:13px;margin-top:7px}
 
 .live{
   display:flex;align-items:center;gap:8px;
@@ -142,7 +146,7 @@ button,a{font:inherit}
 
 .stats{
   display:grid;
-  grid-template-columns:repeat(4,minmax(0,1fr));
+  grid-template-columns:repeat(3,minmax(0,1fr));
   gap:15px;margin-bottom:22px;
 }
 
@@ -150,33 +154,15 @@ button,a{font:inherit}
   background:linear-gradient(145deg,#261542,#17102c);
   border:1px solid var(--border);border-radius:15px;
   padding:19px;min-width:0;
-  box-shadow:0 8px 25px #0002;
-  transition:.2s;
 }
 
-.stat:hover{
-  border-color:#a855f7;
-  transform:translateY(-2px);
-}
-
-.stat-top{display:flex;justify-content:space-between;align-items:center}
 .stat-label{font-size:12px;color:var(--muted)}
-
-.stat-icon{
-  width:34px;height:34px;border-radius:10px;
-  display:grid;place-items:center;
-  background:#3b205b;color:#e9d5ff;font-size:16px;
-}
-
-.stat strong{display:block;font-size:27px;margin-top:14px;overflow-wrap:anywhere}
+.stat strong{display:block;font-size:25px;margin-top:14px}
 .stat-foot{font-size:11px;color:var(--muted);margin-top:7px}
 
-.green{color:#d8a5ff}
-.yellow{color:#fbbf24}
-.red{color:var(--red)}
-
 .grid{
-  display:grid;grid-template-columns:minmax(0,1.5fr) minmax(270px,.8fr);
+  display:grid;
+  grid-template-columns:minmax(0,1.5fr) minmax(270px,.8fr);
   gap:18px;align-items:start;
 }
 
@@ -185,83 +171,101 @@ button,a{font:inherit}
   border:1px solid var(--border);
   border-radius:15px;padding:20px;margin-bottom:18px;
   min-width:0;
-  box-shadow:0 10px 30px #0002;
 }
 
 .panel-head{
-  display:flex;align-items:center;justify-content:space-between;
-  gap:10px;margin-bottom:16px;
+  display:flex;align-items:center;
+  justify-content:space-between;gap:10px;margin-bottom:16px;
 }
 
 .panel-head h3{font-size:15px;margin:0}
-.panel-head span{font-size:11px;color:var(--muted)}
 
-.table-wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:520px}
-
-th{
-  text-align:left;color:#b39acb;font-size:10px;
-  letter-spacing:.8px;text-transform:uppercase;
-  padding:12px 10px;border-bottom:1px solid var(--border);
+.btn{
+  border:0;border-radius:9px;padding:12px 16px;
+  background:linear-gradient(100deg,#9333ea,#a855f7);
+  color:white;font-weight:bold;
 }
 
-td{
-  padding:14px 10px;border-bottom:1px solid #302044;
-  font-size:12px;color:#e9ddf7;
+.btn.secondary{background:#302044;border:1px solid var(--border)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+
+.scanner-box{
+  background:#0d0818;border:1px solid var(--border);
+  border-radius:13px;padding:14px;
 }
 
-tr:last-child td{border-bottom:0}
-.order-id{font-weight:bold;color:#f3e8ff}
-.amount{font-weight:bold;color:#d8a5ff}
+#reader{width:100%;max-width:500px;margin:auto}
+#reader video{border-radius:10px}
+#reader__dashboard_section_csr button{
+  background:#9333ea!important;color:white!important;
+  border:0!important;padding:9px!important;border-radius:7px!important;
+}
 
-.badge{
-  display:inline-block;padding:6px 9px;
-  border-radius:30px;font-size:10px;font-weight:bold;
+.scan-message{
+  font-size:13px;color:var(--muted);
+  margin:14px 0;line-height:1.6;
+}
+
+.manual{
+  display:flex;gap:10px;margin-top:15px;
+}
+
+input{
+  width:100%;min-width:0;
+  padding:13px;border:1px solid var(--border);
+  border-radius:9px;background:#100a20;
+  color:white;outline:none;
+}
+
+input:focus{border-color:#c084fc}
+
+.result{
+  display:none;margin-top:18px;
+  background:#21143b;border:1px solid var(--border);
+  border-radius:12px;padding:17px;
+}
+
+.result h3{margin:0 0 12px;font-size:17px}
+.result-row{
+  display:flex;justify-content:space-between;
+  gap:15px;padding:10px 0;
+  border-bottom:1px solid #493467;
+  font-size:13px;
+}
+
+.result-row:last-child{border:0}
+.result-row span:first-child{color:var(--muted)}
+.result-row span:last-child{text-align:right;overflow-wrap:anywhere}
+
+.status{
+  display:inline-block;padding:7px 11px;
+  border-radius:20px;font-size:11px;font-weight:bold;
   background:#493b16;color:#fcd34d;
 }
 
-.badge.paid{background:#183b34;color:#86efac}
-.badge.failed,.badge.cancelled{background:#482323;color:#fca5a5}
-.badge.other{background:#39264f;color:#e9d5ff}
+.status.paid{background:#183b34;color:#86efac}
+.status.failed{background:#482323;color:#fca5a5}
 
-.inventory-item{
-  display:flex;align-items:center;justify-content:space-between;
-  gap:12px;padding:13px 0;border-bottom:1px solid #302044;
+.item-list{margin-top:14px}
+.item{
+  display:flex;justify-content:space-between;
+  gap:10px;padding:10px 0;
+  border-bottom:1px solid #493467;font-size:12px;
 }
 
-.inventory-item:last-child{border:0}
-.inventory-name{font-size:12px;font-weight:bold}
-.inventory-code{font-size:10px;color:var(--muted);margin-top:5px;overflow-wrap:anywhere}
-.stock-number{font-size:12px;font-weight:bold;white-space:nowrap}
-.stock-number.low{color:var(--yellow)}
-.stock-number.out{color:var(--red)}
-
-.quick-links{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-
-.quick-link{
-  text-decoration:none;text-align:center;
-  padding:13px 9px;border-radius:10px;
-  background:#291744;border:1px solid var(--border);
-  color:#e9d5ff;font-size:12px;font-weight:bold;
-  transition:.2s;
-}
-
-.quick-link:hover{
-  border-color:#c084fc;
-  background:#3b205b;
-  color:white;
-}
+.item:last-child{border:0}
 
 .empty{
   text-align:center;color:var(--muted);
-  padding:25px 10px;font-size:12px;
+  padding:22px;font-size:13px;
 }
 
-.message{color:var(--muted);font-size:12px;line-height:1.6}
-.mobile-brand{display:none}
+.message{font-size:12px;color:var(--muted);line-height:1.6}
+
+.page{display:none}
+.page.active{display:block}
 
 @media(max-width:1050px){
-  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
   .grid{grid-template-columns:1fr}
 }
 
@@ -278,13 +282,605 @@ tr:last-child td{border-bottom:0}
   .content{padding:20px 14px}
   .welcome{align-items:flex-start}
   .welcome h2{font-size:19px}
-  .stats{gap:10px}
+  .stats{grid-template-columns:1fr 1fr;gap:10px}
   .stat{padding:14px}
-  .stat strong{font-size:22px}
+  .stat strong{font-size:21px}
   .panel{padding:15px}
+  .manual{flex-direction:column}
 }
 
 @media(max-width:380px){
   .stats{grid-template-columns:1fr}
-  .quick-links{grid-template-columns:1fr}
 }
+</style>
+</head>
+
+<body>
+
+<div class="layout">
+
+  <aside class="sidebar">
+
+    <div class="brand">
+      <div class="brand-icon">S</div>
+      <div>
+        <h2>SmartScan</h2>
+        <small>Employee Portal</small>
+      </div>
+    </div>
+
+    <div class="nav-label">MAIN MENU</div>
+
+    <nav class="nav">
+      <a class="active" onclick="showPage('home',this)">🏠 Dashboard</a>
+      <a onclick="showPage('scanner',this)">📷 Bill Scanner</a>
+      <a onclick="showPage('help',this)">ℹ️ Instructions</a>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <div class="sidebar-note">
+        <strong>SMARTSCAN CHECKOUT</strong>
+        <p>Employee verification portal. Scan a customer's bill to check its order status.</p>
+      </div>
+    </div>
+
+  </aside>
+
+  <main class="main">
+
+    <header class="topbar">
+      <div>
+        <h1 id="pageTitle">Employee Dashboard</h1>
+        <p>Welcome to SmartScan Employee Portal</p>
+      </div>
+
+      <div class="top-actions">
+        <div class="store-pill">DEMO STORE</div>
+        <button class="logout" id="logoutBtn">Logout</button>
+      </div>
+    </header>
+
+    <div class="content">
+
+      <!-- HOME PAGE -->
+
+      <section class="page active" id="home">
+
+        <div class="welcome">
+          <div>
+            <h2>Welcome, <span id="employeeName">Employee</span>!</h2>
+            <p>Manage and verify customer checkout orders.</p>
+          </div>
+
+          <div class="live">
+            <span class="dot"></span> Connected
+          </div>
+        </div>
+
+        <div class="stats">
+
+          <div class="stat">
+            <div class="stat-label">STORE</div>
+            <strong>Demo Store</strong>
+            <div class="stat-foot">SmartScan Checkout</div>
+          </div>
+
+          <div class="stat">
+            <div class="stat-label">VERIFICATION</div>
+            <strong>Barcode</strong>
+            <div class="stat-foot">Scan customer bill</div>
+          </div>
+
+          <div class="stat">
+            <div class="stat-label">SYSTEM</div>
+            <strong class="green">Active</strong>
+            <div class="stat-foot">Employee access</div>
+          </div>
+
+        </div>
+
+        <div class="grid">
+
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Bill Verification</h3>
+            </div>
+
+            <p class="message">
+              Scan the barcode or QR code printed on the customer's bill
+              to retrieve its order details.
+            </p>
+
+            <button class="btn" style="margin-top:18px"
+              onclick="showPage('scanner',document.querySelectorAll('.nav a')[1])">
+              Open Bill Scanner →
+            </button>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Employee Information</h3>
+            </div>
+
+            <p class="message" id="employeeEmail">Loading employee account...</p>
+            <p class="message" style="margin-top:12px">
+              Store ID: demo-store
+            </p>
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- SCANNER PAGE -->
+
+      <section class="page" id="scanner">
+
+        <div class="welcome">
+          <div>
+            <h2>Bill Barcode Scanner</h2>
+            <p>Scan the customer's bill to check the order.</p>
+          </div>
+        </div>
+
+        <div class="grid">
+
+          <div class="panel">
+
+            <div class="panel-head">
+              <h3>Camera Scanner</h3>
+            </div>
+
+            <div class="scanner-box">
+              <div id="reader"></div>
+
+              <p class="scan-message" id="scanMessage">
+                Start the camera scanner and allow camera permission.
+              </p>
+            </div>
+
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:15px">
+              <button class="btn" id="startScanBtn">Start Scanner</button>
+              <button class="btn secondary" id="stopScanBtn" disabled>Stop Scanner</button>
+            </div>
+
+            <p class="message" style="margin-top:15px">
+              Camera scanning requires HTTPS and camera permission.
+            </p>
+
+          </div>
+
+          <div class="panel">
+
+            <div class="panel-head">
+              <h3>Manual Order Search</h3>
+            </div>
+
+            <p class="message">
+              If scanning does not work, enter the Order ID printed in the bill.
+            </p>
+
+            <div class="manual">
+              <input id="orderInput" placeholder="Enter Order ID">
+              <button class="btn" id="searchBtn">Search</button>
+            </div>
+
+            <div class="result" id="orderResult">
+
+              <h3>Order Details</h3>
+
+              <div class="result-row">
+                <span>Order ID</span>
+                <span id="rOrderId">-</span>
+              </div>
+
+              <div class="result-row">
+                <span>Customer UID</span>
+                <span id="rUser">-</span>
+              </div>
+
+              <div class="result-row">
+                <span>Total Amount</span>
+                <span id="rTotal">-</span>
+              </div>
+
+              <div class="result-row">
+                <span>Order Status</span>
+                <span id="rStatus">-</span>
+              </div>
+
+              <div class="result-row">
+                <span>Payment Status</span>
+                <span id="rPayment">-</span>
+              </div>
+
+              <div class="result-row">
+                <span>Created At</span>
+                <span id="rDate">-</span>
+              </div>
+
+              <h3 style="margin-top:20px">Products</h3>
+              <div class="item-list" id="rItems"></div>
+
+            </div>
+
+            <div id="searchMessage" class="message" style="margin-top:15px"></div>
+
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- HELP PAGE -->
+
+      <section class="page" id="help">
+
+        <div class="welcome">
+          <h2>Instructions</h2>
+          <p>How to verify a customer order.</p>
+        </div>
+
+        <div class="panel">
+          <h3>Bill Verification Process</h3>
+
+          <p class="message" style="margin-top:18px">
+            1. Open the Bill Scanner page.
+          </p>
+
+          <p class="message" style="margin-top:12px">
+            2. Scan the customer's bill barcode or QR code.
+          </p>
+
+          <p class="message" style="margin-top:12px">
+            3. Alternatively, enter the Order ID manually.
+          </p>
+
+          <p class="message" style="margin-top:12px">
+            4. Check the order and payment status shown on screen.
+          </p>
+
+          <p class="message" style="margin-top:12px">
+            5. If the order is pending, do not treat it as a successful payment.
+          </p>
+
+          <p class="message" style="margin-top:20px;color:#fbbf24">
+            Note: This version displays the current Firestore order status.
+            Demo payment confirmation and automatic stock deduction are not
+            implemented yet.
+          </p>
+        </div>
+
+      </section>
+
+    </div>
+
+  </main>
+
+</div>
+
+<script type="module">
+
+import {db,auth,authReady} from "./firebase.js";
+
+import {
+  onAuthStateChanged,
+  signOut
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+import {
+  doc,
+  getDoc
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const STORE_ID = "demo-store";
+
+let employeeUser = null;
+let html5QrCode = null;
+let scannerRunning = false;
+
+const $ = id => document.getElementById(id);
+
+window.showPage = function(page,button){
+
+  document.querySelectorAll(".page").forEach(el=>{
+    el.classList.remove("active");
+  });
+
+  $(page).classList.add("active");
+
+  document.querySelectorAll(".nav a").forEach(el=>{
+    el.classList.remove("active");
+  });
+
+  if(button) button.classList.add("active");
+
+  const titles = {
+    home:"Employee Dashboard",
+    scanner:"Bill Barcode Scanner",
+    help:"Instructions"
+  };
+
+  $("pageTitle").textContent = titles[page] || "SmartScan";
+};
+
+function showSearchMessage(text,color="#a99abd"){
+  $("searchMessage").textContent = text;
+  $("searchMessage").style.color = color;
+}
+
+function formatDate(timestamp){
+
+  if(!timestamp) return "Not available";
+
+  const date = timestamp.toDate
+    ? timestamp.toDate()
+    : new Date(timestamp);
+
+  return date.toLocaleString("en-IN");
+}
+
+async function searchOrder(rawValue){
+
+  const orderId = String(rawValue || "").trim();
+
+  if(!orderId){
+    showSearchMessage("Please enter a valid Order ID.","#fb7185");
+    return;
+  }
+
+  if(!employeeUser){
+    showSearchMessage("Employee login required.","#fb7185");
+    return;
+  }
+
+  $("orderResult").style.display = "none";
+  showSearchMessage("Searching order...");
+
+  try{
+
+    const orderRef = doc(
+      db,
+      "stores",
+      STORE_ID,
+      "orders",
+      orderId
+    );
+
+    const snapshot = await getDoc(orderRef);
+
+    if(!snapshot.exists()){
+      showSearchMessage("Order not found. Please check the Order ID.","#fb7185");
+      return;
+    }
+
+    const data = snapshot.data();
+
+    const status = String(data.status || "unknown").toLowerCase();
+
+    $("rOrderId").textContent = snapshot.id;
+    $("rUser").textContent = data.userId || "Not available";
+    $("rTotal").textContent =
+      "₹" + Number(data.total || 0).toFixed(2);
+
+    $("rStatus").textContent = status.toUpperCase();
+
+    const paymentStatus =
+      data.paymentStatus || "Not recorded";
+
+    $("rPayment").textContent =
+      String(paymentStatus).replaceAll("_"," ").toUpperCase();
+
+    $("rDate").textContent = formatDate(data.createdAt);
+
+    const items = Array.isArray(data.items) ? data.items : [];
+
+    $("rItems").innerHTML = "";
+
+    if(items.length === 0){
+
+      $("rItems").textContent = "No product details available.";
+
+    }else{
+
+      items.forEach(item=>{
+
+        const row = document.createElement("div");
+        row.className = "item";
+
+        const name = document.createElement("span");
+        name.textContent =
+          (item.name || "Product") + " × " + (item.quantity || 0);
+
+        const amount = document.createElement("strong");
+        amount.textContent =
+          "₹" + Number(item.itemTotal || 0).toFixed(2);
+
+        row.append(name,amount);
+        $("rItems").appendChild(row);
+
+      });
+
+    }
+
+    const result = $("orderResult");
+    result.style.display = "block";
+
+    const statusEl = $("rPayment");
+    statusEl.style.color =
+      ["paid_demo","paid"].includes(paymentStatus)
+        ? "#86efac"
+        : "#fbbf24";
+
+    if(["paid_demo","paid"].includes(paymentStatus)){
+      showSearchMessage("Payment status recorded as successful.","#86efac");
+    }else{
+      showSearchMessage(
+        "Order found. Payment is not confirmed in the current system.",
+        "#fbbf24"
+      );
+    }
+
+  }catch(error){
+
+    console.error(error);
+
+    showSearchMessage(
+      "Unable to read order. Check Firestore security rules and connection.",
+      "#fb7185"
+    );
+
+  }
+
+}
+
+$("searchBtn").addEventListener("click",()=>{
+  searchOrder($("orderInput").value);
+});
+
+$("orderInput").addEventListener("keydown",event=>{
+  if(event.key === "Enter"){
+    searchOrder($("orderInput").value);
+  }
+});
+
+async function startScanner(){
+
+  if(scannerRunning) return;
+
+  try{
+
+    if(!window.Html5Qrcode){
+      throw new Error("Scanner library could not load.");
+    }
+
+    html5QrCode = new Html5Qrcode("reader");
+
+    await html5QrCode.start(
+      {facingMode:"environment"},
+      {
+        fps:10,
+        qrbox:{width:250,height:180},
+        aspectRatio:1.5
+      },
+      async decodedText=>{
+
+        $("orderInput").value = decodedText;
+
+        await stopScanner();
+
+        await searchOrder(decodedText);
+
+      },
+      ()=>{}
+    );
+
+    scannerRunning = true;
+    $("startScanBtn").disabled = true;
+    $("stopScanBtn").disabled = false;
+    $("scanMessage").textContent = "Scanner is active. Point the camera at the bill code.";
+
+  }catch(error){
+
+    console.error(error);
+
+    $("scanMessage").textContent =
+      "Camera could not start. Check camera permission and HTTPS connection.";
+
+  }
+
+}
+
+async function stopScanner(){
+
+  if(!html5QrCode || !scannerRunning) return;
+
+  try{
+
+    await html5QrCode.stop();
+    await html5QrCode.clear();
+
+  }catch(error){
+
+    console.error(error);
+
+  }
+
+  scannerRunning = false;
+  $("startScanBtn").disabled = false;
+  $("stopScanBtn").disabled = true;
+  $("scanMessage").textContent = "Scanner stopped.";
+
+}
+
+$("startScanBtn").addEventListener("click",startScanner);
+$("stopScanBtn").addEventListener("click",stopScanner);
+
+$("logoutBtn").addEventListener("click",async()=>{
+
+  await stopScanner();
+
+  try{
+    await signOut(auth);
+    window.location.replace("employee.html");
+  }catch(error){
+    alert("Logout failed: "+error.message);
+  }
+
+});
+
+await authReady;
+
+onAuthStateChanged(auth,async user=>{
+
+  if(!user){
+    window.location.replace("employee.html");
+    return;
+  }
+
+  try{
+
+    const userRef = doc(db,"users",user.uid);
+    const userSnapshot = await getDoc(userRef);
+
+    if(!userSnapshot.exists()){
+      alert("Employee profile not found.");
+      await signOut(auth);
+      window.location.replace("employee.html");
+      return;
+    }
+
+    const profile = userSnapshot.data();
+
+    if(profile.role !== "employee" || profile.storeId !== STORE_ID){
+      alert("You do not have employee access to this store.");
+      await signOut(auth);
+      window.location.replace("employee.html");
+      return;
+    }
+
+    employeeUser = user;
+
+    $("employeeName").textContent =
+      user.displayName || user.email || "Employee";
+
+    $("employeeEmail").textContent =
+      "Logged in as: " + (user.email || "Employee");
+
+  }catch(error){
+
+    console.error(error);
+
+    alert("Unable to verify employee account. Please login again.");
+
+    await signOut(auth);
+    window.location.replace("employee.html");
+
+  }
+
+});
+
+</script>
+
+</body>
+</html>
