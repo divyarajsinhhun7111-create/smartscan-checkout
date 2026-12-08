@@ -3,377 +3,129 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SmartScan - Customer Checkout</title>
-
 <script src="https://unpkg.com/html5-qrcode"></script>
 
 <style>
 *{box-sizing:border-box}
-
 :root{
-  --bg:#09051a;
-  --panel:#17102c;
-  --panel2:#21143b;
-  --border:#493467;
-  --text:#f8f7ff;
-  --muted:#aaa0c2;
-  --purple:#a855f7;
-  --pink:#c026d3;
-  --green:#22c55e;
+  --bg:#09051a;--panel:#17102c;--panel2:#21143b;
+  --border:#493467;--text:#f8f7ff;--muted:#aaa0c2;
 }
-
 body{
-  margin:0;
-  padding:20px;
-  font-family:Arial,sans-serif;
+  margin:0;padding:20px;font-family:Arial,sans-serif;
   color:var(--text);
-  background:
-    radial-gradient(circle at 10% 5%,#54218b55,transparent 32%),
-    radial-gradient(circle at 90% 90%,#a21caf33,transparent 35%),
-    var(--bg);
+  background:radial-gradient(circle at 10% 5%,#54218b55,transparent 32%),
+  radial-gradient(circle at 90% 90%,#a21caf33,transparent 35%),var(--bg);
 }
-
 header{
-  max-width:1200px;
-  margin:0 auto 22px;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:12px;
-  flex-wrap:wrap;
+  max-width:1200px;margin:0 auto 22px;display:flex;
+  align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
 }
-
-.brand{
-  font-size:24px;
-  font-weight:800;
-}
-
+.brand{font-size:23px;font-weight:800}
 .brand span{color:#c084fc}
-
-.header-actions{
-  display:flex;
-  gap:10px;
-  align-items:center;
-}
-
 button{
-  border:0;
-  border-radius:10px;
-  padding:12px 16px;
+  border:0;border-radius:10px;padding:12px 16px;
   background:linear-gradient(100deg,#9333ea,#c026d3);
-  color:white;
-  font-weight:bold;
-  cursor:pointer;
+  color:white;font-weight:bold;cursor:pointer;
 }
-
-button:disabled{
-  opacity:.5;
-  cursor:not-allowed;
-}
-
-.logout{
-  background:#302044;
-  border:1px solid var(--border);
-}
-
-main{
-  max-width:1200px;
-  margin:auto;
-}
-
+button:disabled{opacity:.5;cursor:not-allowed}
+.logout{background:#302044;border:1px solid var(--border)}
+main{max-width:1200px;margin:auto}
 .hero{
-  padding:25px;
-  background:linear-gradient(120deg,#281449,#17102c);
-  border:1px solid var(--border);
-  border-radius:18px;
-  margin-bottom:20px;
+  padding:24px;background:linear-gradient(120deg,#281449,#17102c);
+  border:1px solid var(--border);border-radius:18px;margin-bottom:20px;
 }
-
-.hero h1{
-  margin:0 0 8px;
-  font-size:28px;
-}
-
-.hero p{
-  margin:0;
-  color:var(--muted);
-  line-height:1.5;
-}
-
-.layout{
-  display:grid;
-  grid-template-columns:1.25fr .85fr;
-  gap:18px;
-}
-
+.hero h1{margin:0 0 8px;font-size:27px}
+.hero p{margin:0;color:var(--muted);line-height:1.5}
+.layout{display:grid;grid-template-columns:1.25fr .85fr;gap:18px}
 .panel{
-  background:var(--panel);
-  border:1px solid var(--border);
-  border-radius:17px;
-  padding:20px;
-  min-width:0;
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:17px;padding:20px;min-width:0;
 }
-
-h2{
-  font-size:19px;
-  margin:0 0 15px;
-}
-
+h2{font-size:19px;margin:0 0 15px}
 .scanner-stage{
-  background:#0d091b;
-  border:1px dashed #8054a7;
-  border-radius:13px;
-  padding:12px;
-  min-height:180px;
+  background:#0d091b;border:1px dashed #8054a7;
+  border-radius:13px;padding:12px;min-height:180px;
 }
-
-#reader{
-  width:100%;
-  max-width:520px;
-  margin:auto;
-  overflow:hidden;
-  border-radius:10px;
-}
-
-#reader video{
-  object-fit:cover;
-  border-radius:10px;
-}
-
-.scan-actions{
-  display:flex;
-  gap:9px;
-  flex-wrap:wrap;
-  margin-top:12px;
-}
-
+#reader{width:100%;max-width:520px;margin:auto;overflow:hidden;border-radius:10px}
+#reader video{object-fit:cover;border-radius:10px}
+.scan-actions,.manual{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
 input{
-  width:100%;
-  padding:13px;
-  background:#0d091b;
-  border:1px solid var(--border);
-  border-radius:10px;
-  color:white;
-  font-size:15px;
-  outline:none;
+  width:100%;padding:13px;background:#0d091b;
+  border:1px solid var(--border);border-radius:10px;color:white;font-size:15px;
 }
-
-input:focus{
-  border-color:#c084fc;
-}
-
-.manual{
-  display:flex;
-  gap:9px;
-  margin-top:13px;
-}
-
-.manual input{
-  flex:1;
-  min-width:0;
-}
-
-#status{
-  font-size:13px;
-  color:#d8b4fe;
-  min-height:20px;
-  margin:12px 0;
-  line-height:1.5;
-}
-
+.manual input{flex:1;min-width:0}
+#status{font-size:13px;color:#d8b4fe;min-height:20px;margin:12px 0}
 .product-list{
-  display:grid;
-  grid-template-columns:repeat(auto-fill,minmax(180px,1fr));
-  gap:12px;
-  margin-top:14px;
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));
+  gap:12px;margin-top:14px;
 }
-
-.product{
-  background:var(--panel2);
-  border:1px solid var(--border);
-  border-radius:13px;
-  padding:14px;
+.product,.details-box{
+  background:var(--panel2);border:1px solid var(--border);
+  border-radius:13px;padding:14px;
 }
-
-.product h3{
-  margin:0 0 8px;
-  font-size:16px;
-  overflow-wrap:anywhere;
-}
-
-.product p{
-  margin:5px 0;
-  color:var(--muted);
-  font-size:13px;
-}
-
-.price{
-  color:#e9d5ff!important;
-  font-size:18px!important;
-  font-weight:bold;
-}
-
-.product button{
-  width:100%;
-  margin-top:10px;
-}
-
-.details-box{
-  display:none;
-  margin-top:15px;
-  padding:17px;
-  background:#21143b;
-  border:1px solid #a855f7;
-  border-radius:13px;
-}
-
-.details-box h3{
-  margin:0 0 12px;
-  color:#e9d5ff;
-}
-
-.details-box p{
-  color:var(--muted);
-  margin:8px 0;
-}
-
-.details-box .add-detail{
-  width:100%;
-  margin-top:10px;
-}
-
-.cart-item{
-  display:flex;
-  justify-content:space-between;
-  gap:10px;
-  padding:12px 0;
-  border-bottom:1px solid #ffffff18;
-  font-size:14px;
-}
-
-.cart-item small{
-  display:block;
-  color:var(--muted);
-  margin-top:5px;
-}
-
-.qty{
-  display:flex;
-  align-items:center;
-  gap:7px;
-}
-
-.qty button{
-  padding:5px 9px;
-}
-
-.bill{
-  margin-top:18px;
-  padding-top:14px;
-  border-top:1px solid #ffffff25;
-}
-
-.bill-row{
-  display:flex;
-  justify-content:space-between;
-  margin:10px 0;
-  color:var(--muted);
-}
-
-.total{
-  font-size:21px;
-  font-weight:bold;
-  color:#f5d0fe;
-}
-
-.pay{
-  width:100%;
-  margin-top:14px;
-  padding:15px;
-}
-
-.empty{
-  color:var(--muted);
-  font-size:14px;
-  padding:12px 0;
-}
-
+.product h3{margin:0 0 8px;font-size:16px;overflow-wrap:anywhere}
+.product p,.details-box p{margin:7px 0;color:var(--muted);font-size:13px}
+.price{color:#e9d5ff!important;font-size:18px!important;font-weight:bold}
+.product button{width:100%;margin-top:10px}
+.details-box{display:none;margin-top:14px;border-color:#a855f7}
+.details-box button{width:100%;margin-top:10px}
 .section-head{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:10px;
-  flex-wrap:wrap;
-  margin-top:20px;
+  display:flex;align-items:center;justify-content:space-between;
+  gap:10px;flex-wrap:wrap;margin-top:20px;
 }
-
-.section-head input{
-  max-width:260px;
+.section-head input{max-width:260px}
+.cart-item{
+  display:flex;justify-content:space-between;gap:10px;
+  padding:12px 0;border-bottom:1px solid #ffffff18;font-size:14px;
 }
-
-.note{
-  color:var(--muted);
-  font-size:12px;
-  line-height:1.5;
-  margin-top:12px;
-}
-
+.cart-item small{display:block;color:var(--muted);margin-top:5px}
+.qty{display:flex;align-items:center;gap:7px}
+.qty button{padding:5px 9px}
+.bill{margin-top:18px;padding-top:14px;border-top:1px solid #ffffff25}
+.bill-row{display:flex;justify-content:space-between;margin:10px 0;color:var(--muted)}
+.total{font-size:21px;font-weight:bold;color:#f5d0fe}
+.pay{width:100%;margin-top:14px;padding:15px}
+.empty{color:var(--muted);font-size:14px;padding:12px 0}
+.note{font-size:12px;color:var(--muted);line-height:1.5}
 @media(max-width:800px){
   .layout{grid-template-columns:1fr}
-  body{padding:13px}
-  .hero{padding:19px}
-  .panel{padding:15px}
+  body{padding:13px}.hero{padding:19px}.panel{padding:15px}
 }
-
 @media(max-width:430px){
-  .manual{flex-direction:column}
-  .manual button{width:100%}
+  .manual{flex-direction:column}.manual button{width:100%}
   .product-list{grid-template-columns:1fr 1fr}
-  .product{padding:11px}
-  .product h3{font-size:14px}
+  .product{padding:11px}.product h3{font-size:14px}
 }
 </style>
 </head>
 
 <body>
-
 <header>
   <div class="brand">⌗ <span>SmartScan</span></div>
-
-  <div class="header-actions">
-    <span id="customerEmail"
-      style="font-size:12px;color:#c4b5fd"></span>
-
+  <div style="display:flex;align-items:center;gap:10px">
+    <span id="customerEmail" style="font-size:12px;color:#c4b5fd"></span>
     <button class="logout" id="logoutButton">Logout</button>
   </div>
 </header>
 
 <main>
-
 <section class="hero">
   <h1>Smart Checkout</h1>
-  <p>
-    Scan products, check product details, add them to your cart
-    and complete your checkout.
-  </p>
+  <p>Scan products, check details, add to cart and continue checkout.</p>
 </section>
 
 <div class="layout">
-
 <section class="panel">
-
   <h2>Scan Product</h2>
 
-  <div class="scanner-stage">
-    <div id="reader"></div>
-  </div>
+  <div class="scanner-stage"><div id="reader"></div></div>
 
   <div class="scan-actions">
     <button id="startScan">Start Camera Scanner</button>
-    <button id="stopScan" class="logout" disabled>
-      Stop Scanner
-    </button>
+    <button id="stopScan" class="logout" disabled>Stop Scanner</button>
   </div>
 
   <div class="manual">
@@ -381,654 +133,378 @@ input:focus{
     <button id="searchBarcode">Search</button>
   </div>
 
-  <p id="status">Loading your store products...</p>
+  <p id="status">Loading store products...</p>
 
   <div class="details-box" id="detailsBox">
     <h3>Product Details</h3>
-
     <p><strong>Name:</strong> <span id="detailName"></span></p>
     <p><strong>Barcode:</strong> <span id="detailBarcode"></span></p>
     <p><strong>Price:</strong> ₹<span id="detailPrice"></span></p>
     <p><strong>Available Stock:</strong> <span id="detailStock"></span></p>
-
-    <button class="add-detail" id="addDetailButton">
-      Add to Cart
-    </button>
+    <button id="addDetailButton">Add to Cart</button>
   </div>
 
   <div class="section-head">
     <h2 style="margin:8px 0">Available Products</h2>
     <input id="filterInput" placeholder="Search products...">
   </div>
-
   <div id="productList" class="product-list"></div>
-
 </section>
 
 <section class="panel">
-
   <h2>Your Cart</h2>
-
-  <div id="cartList">
-    <p class="empty">Your cart is empty.</p>
-  </div>
+  <div id="cartList"><p class="empty">Your cart is empty.</p></div>
 
   <div class="bill">
-
-    <div class="bill-row">
-      <span>Subtotal</span>
-      <strong id="subtotal">₹0.00</strong>
-    </div>
-
-    <div class="bill-row">
-      <span>GST (18%)</span>
-      <strong id="gst">₹0.00</strong>
-    </div>
-
-    <div class="bill-row total">
-      <span>Total</span>
-      <span id="total">₹0.00</span>
-    </div>
-
-    <button class="pay" id="payButton" disabled>
-      Continue to Payment
-    </button>
-
-    <p class="note">
-      This checkout uses a demo payment flow. No real money
-      is charged or transferred.
-    </p>
-
+    <div class="bill-row"><span>Subtotal</span><strong id="subtotal">₹0.00</strong></div>
+    <div class="bill-row"><span>GST (18%)</span><strong id="gst">₹0.00</strong></div>
+    <div class="bill-row total"><span>Total</span><span id="total">₹0.00</span></div>
+    <button class="pay" id="payButton" disabled>Continue to Checkout</button>
+    <p class="note">College demonstration flow. No real payment is charged or transferred.</p>
   </div>
-
 </section>
-
 </div>
 </main>
 
 <script type="module">
+import {db,customerAuth,customerAuthReady} from "./firebase.js";
 
 import {
-  db,
-  customerAuth,
-  customerAuthReady,
-  customerFunctions
-} from "./firebase.js";
-
-import {
-  collection,
-  getDocs
+  collection,getDocs,addDoc,serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 import {
-  onAuthStateChanged,
-  signOut
+  onAuthStateChanged,signOut
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
-import {
-  httpsCallable
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js";
+const STORE_ID="demo-store";
 
+const productList=document.getElementById("productList");
+const statusText=document.getElementById("status");
+const cartList=document.getElementById("cartList");
+const payButton=document.getElementById("payButton");
 
-const STORE_ID = "demo-store";
-
-const productList = document.getElementById("productList");
-const statusText = document.getElementById("status");
-const cartList = document.getElementById("cartList");
-const payButton = document.getElementById("payButton");
-
-let products = [];
-let cart = [];
-let selectedProduct = null;
-
-let scanner = null;
-let scannerRunning = false;
-let handlingScan = false;
-let customerReady = false;
-
+let products=[];
+let cart=[];
+let selectedProduct=null;
+let scanner=null;
+let scannerRunning=false;
+let handlingScan=false;
+let customerReady=false;
 
 await customerAuthReady;
 
-
-onAuthStateChanged(customerAuth, async user => {
-
-  if (!user) {
+onAuthStateChanged(customerAuth,async user=>{
+  if(!user){
     window.location.replace("login.html");
     return;
   }
 
-  document.getElementById("customerEmail").textContent =
-    user.email || "Customer";
-
-  customerReady = true;
-
+  document.getElementById("customerEmail").textContent=user.email||"Customer";
+  customerReady=true;
   await loadProducts();
-
 });
 
+async function loadProducts(){
+  statusText.textContent="Loading products...";
+  try{
+    const ref=collection(db,"stores",STORE_ID,"products");
+    const snapshot=await getDocs(ref);
 
-async function loadProducts() {
-
-  statusText.textContent = "Loading products from Firebase...";
-  productList.innerHTML = "";
-
-  try {
-
-    const productsRef = collection(
-      db,
-      "stores",
-      STORE_ID,
-      "products"
-    );
-
-    const snapshot = await getDocs(productsRef);
-
-    products = snapshot.docs.map(item => ({
-      id: item.id,
-      ...item.data()
+    products=snapshot.docs.map(doc=>({
+      id:doc.id,...doc.data()
     }));
 
     renderProducts(products);
-
-    statusText.textContent = products.length
-      ? products.length + " products loaded from your store."
-      : "No products found in this store yet.";
-
-  } catch (error) {
-
-    console.error("Product loading error:", error);
-
-    statusText.textContent =
-      error.code === "permission-denied"
-        ? "Firebase permission denied. Check Firestore Rules."
-        : "Could not load products. Please refresh and try again.";
-
+    statusText.textContent=products.length
+      ?products.length+" products loaded."
+      :"No products found in this store.";
+  }catch(error){
+    console.error(error);
+    statusText.textContent="Could not load products: "+error.message;
   }
-
 }
 
+function renderProducts(items){
+  productList.innerHTML="";
 
-function renderProducts(items) {
-
-  productList.innerHTML = "";
-
-  if (!items.length) {
-    productList.innerHTML =
-      '<p class="empty">No matching products found.</p>';
+  if(!items.length){
+    productList.innerHTML='<p class="empty">No matching products.</p>';
     return;
   }
 
-  items.forEach(product => {
+  items.forEach(product=>{
+    const card=document.createElement("div");
+    card.className="product";
 
-    const name = product.name ?? "Unnamed Product";
-    const price = Number(product.price ?? 0);
-    const stock = Number(product.stock ?? 0);
+    const name=document.createElement("h3");
+    name.textContent=product.name||"Unnamed Product";
 
-    const card = document.createElement("div");
-    card.className = "product";
+    const barcode=document.createElement("p");
+    barcode.textContent="Barcode: "+(product.barcode||product.id);
 
-    const title = document.createElement("h3");
-    title.textContent = name;
+    const price=document.createElement("p");
+    price.className="price";
+    price.textContent="₹"+Number(product.price||0).toFixed(2);
 
-    const barcode = document.createElement("p");
-    barcode.textContent =
-      "Barcode: " + (product.barcode || product.id);
+    const stock=document.createElement("p");
+    stock.textContent="Stock: "+Number(product.stock||0);
 
-    const priceText = document.createElement("p");
-    priceText.className = "price";
-    priceText.textContent = "₹" + price.toFixed(2);
+    const view=document.createElement("button");
+    view.textContent="View Details";
+    view.disabled=Number(product.stock||0)<=0;
+    view.addEventListener("click",()=>showProductDetails(product));
 
-    const stockText = document.createElement("p");
-    stockText.textContent = "Stock: " + stock;
-
-    const viewButton = document.createElement("button");
-    viewButton.textContent = "View Details";
-    viewButton.addEventListener("click", () => {
-      showProductDetails(product);
-    });
-
-    card.append(
-      title,
-      barcode,
-      priceText,
-      stockText,
-      viewButton
-    );
-
+    card.append(name,barcode,price,stock,view);
     productList.appendChild(card);
-
   });
-
 }
 
-
-function findProduct(code) {
-
-  const clean = String(code).trim();
-
-  return products.find(product =>
-    String(product.barcode || product.id).trim() === clean
-  );
-
+function findProduct(code){
+  const clean=String(code||"").trim();
+  return products.find(p=>String(p.barcode||p.id).trim()===clean);
 }
 
+function searchBarcode(code){
+  const product=findProduct(code);
 
-function searchBarcode(code) {
-
-  const clean = String(code || "").trim();
-
-  if (!clean) {
-    statusText.textContent = "Please enter a barcode number.";
-    return;
-  }
-
-  const product = findProduct(clean);
-
-  if (!product) {
-    selectedProduct = null;
-    document.getElementById("detailsBox").style.display = "none";
-    statusText.textContent = "Product not found. Check the barcode.";
+  if(!product){
+    selectedProduct=null;
+    document.getElementById("detailsBox").style.display="none";
+    statusText.textContent="Product not found. Check barcode.";
     return;
   }
 
   showProductDetails(product);
-
-  document.getElementById("barcodeInput").value = "";
-
-  statusText.textContent = "Product found. Check the details below.";
-
+  document.getElementById("barcodeInput").value="";
+  statusText.textContent="Product found. Check details and add to cart.";
 }
 
+function showProductDetails(product){
+  selectedProduct=product;
 
-function showProductDetails(product) {
+  document.getElementById("detailName").textContent=product.name||"Product";
+  document.getElementById("detailBarcode").textContent=product.barcode||product.id;
+  document.getElementById("detailPrice").textContent=Number(product.price||0).toFixed(2);
+  document.getElementById("detailStock").textContent=Number(product.stock||0);
 
-  selectedProduct = product;
+  const button=document.getElementById("addDetailButton");
+  button.disabled=Number(product.stock||0)<=0;
+  button.textContent=button.disabled?"Out of Stock":"Add to Cart";
 
-  document.getElementById("detailName").textContent =
-    product.name || "Product";
-
-  document.getElementById("detailBarcode").textContent =
-    product.barcode || product.id;
-
-  document.getElementById("detailPrice").textContent =
-    Number(product.price || 0).toFixed(2);
-
-  document.getElementById("detailStock").textContent =
-    Number(product.stock || 0);
-
-  const addButton = document.getElementById("addDetailButton");
-
-  addButton.disabled = Number(product.stock || 0) <= 0;
-
-  addButton.textContent =
-    Number(product.stock || 0) > 0
-      ? "Add to Cart"
-      : "Out of Stock";
-
-  document.getElementById("detailsBox").style.display = "block";
-
+  document.getElementById("detailsBox").style.display="block";
 }
 
-
-document.getElementById("searchBarcode").addEventListener(
-  "click",
-  () => {
-    searchBarcode(
-      document.getElementById("barcodeInput").value
-    );
-  }
-);
-
-
-document.getElementById("barcodeInput").addEventListener(
-  "keydown",
-  event => {
-    if (event.key === "Enter") {
-      searchBarcode(event.target.value);
-    }
-  }
-);
-
-
-document.getElementById("addDetailButton").addEventListener(
-  "click",
-  () => {
-
-    if (!selectedProduct) return;
-
-    addToCart(selectedProduct);
-
-  }
-);
-
-
-document.getElementById("filterInput").addEventListener(
-  "input",
-  event => {
-
-    const term = event.target.value.toLowerCase();
-
-    renderProducts(products.filter(product =>
-      String(product.name || "").toLowerCase().includes(term) ||
-      String(product.barcode || product.id).includes(term)
-    ));
-
-  }
-);
-
-
-function addToCart(product) {
-
-  const stock = Number(product.stock ?? 0);
-
-  const found = cart.find(item => item.id === product.id);
-
-  if (stock <= 0) {
-    statusText.textContent = "This product is out of stock.";
-    return;
-  }
-
-  if (found) {
-
-    if (found.quantity >= stock) {
-      statusText.textContent = "Available stock limit reached.";
-      return;
-    }
-
-    found.quantity++;
-
-  } else {
-
-    cart.push({
-      ...product,
-      quantity: 1
-    });
-
-  }
-
-  renderCart();
-
-  statusText.textContent =
-    (product.name || "Product") + " added to cart.";
-
-}
-
-
-function changeQuantity(id, change) {
-
-  const item = cart.find(product => product.id === id);
-
-  if (!item) return;
-
-  const next = item.quantity + change;
-
-  if (next <= 0) {
-
-    cart = cart.filter(product => product.id !== id);
-
-  } else if (next <= Number(item.stock ?? 0)) {
-
-    item.quantity = next;
-
-  } else {
-
-    statusText.textContent = "Available stock limit reached.";
-
-  }
-
-  renderCart();
-
-}
-
-
-function renderCart() {
-
-  cartList.innerHTML = "";
-
-  if (!cart.length) {
-    cartList.innerHTML =
-      '<p class="empty">Your cart is empty.</p>';
-  }
-
-  cart.forEach(item => {
-
-    const row = document.createElement("div");
-    row.className = "cart-item";
-
-    const info = document.createElement("div");
-
-    const name = document.createElement("strong");
-    name.textContent = item.name || "Product";
-
-    const detail = document.createElement("small");
-    detail.textContent =
-      "₹" + Number(item.price).toFixed(2) + " each";
-
-    info.append(name, detail);
-
-    const controls = document.createElement("div");
-    controls.className = "qty";
-
-    const minus = document.createElement("button");
-    minus.textContent = "−";
-    minus.addEventListener("click", () => {
-      changeQuantity(item.id, -1);
-    });
-
-    const count = document.createElement("span");
-    count.textContent = item.quantity;
-
-    const plus = document.createElement("button");
-    plus.textContent = "+";
-    plus.addEventListener("click", () => {
-      changeQuantity(item.id, 1);
-    });
-
-    controls.append(minus, count, plus);
-    row.append(info, controls);
-
-    cartList.appendChild(row);
-
-  });
-
-  const subtotal = cart.reduce(
-    (sum, product) =>
-      sum + Number(product.price) * product.quantity,
-    0
-  );
-
-  const gst = subtotal * 0.18;
-  const total = subtotal + gst;
-
-  document.getElementById("subtotal").textContent =
-    "₹" + subtotal.toFixed(2);
-
-  document.getElementById("gst").textContent =
-    "₹" + gst.toFixed(2);
-
-  document.getElementById("total").textContent =
-    "₹" + total.toFixed(2);
-
-  payButton.disabled = !cart.length;
-  payButton.textContent = "Continue to Payment";
-
-}
-
-
-// CAMERA SCANNER
-
-document.getElementById("startScan").addEventListener(
-  "click",
-  async () => {
-
-    if (scannerRunning) return;
-
-    try {
-
-      if (typeof Html5Qrcode === "undefined") {
-        statusText.textContent =
-          "Scanner library could not load. Check internet.";
-        return;
-      }
-
-      scanner = new Html5Qrcode("reader");
-
-      await scanner.start(
-        { facingMode: "environment" },
-        {
-          fps: 10,
-          qrbox: { width: 250, height: 140 }
-        },
-
-        async decodedText => {
-
-          if (handlingScan) return;
-
-          handlingScan = true;
-
-          searchBarcode(decodedText);
-
-          await stopScanner();
-
-          handlingScan = false;
-
-        },
-
-        () => {}
-      );
-
-      scannerRunning = true;
-
-      document.getElementById("startScan").disabled = true;
-      document.getElementById("stopScan").disabled = false;
-
-      statusText.textContent =
-        "Camera is active. Point it at a product barcode.";
-
-    } catch (error) {
-
-      console.error("Scanner error:", error);
-
-      statusText.textContent =
-        "Camera could not start. Allow camera permission and try again.";
-
-    }
-
-  }
-);
-
-
-async function stopScanner() {
-
-  if (scanner && scannerRunning) {
-
-    try {
-      await scanner.stop();
-    } catch (error) {
-      console.warn(error);
-    }
-
-    try {
-      await scanner.clear();
-    } catch (error) {
-      console.warn(error);
-    }
-
-  }
-
-  scannerRunning = false;
-
-  document.getElementById("startScan").disabled = false;
-  document.getElementById("stopScan").disabled = true;
-
-}
-
-
-document.getElementById("stopScan").addEventListener(
-  "click",
-  stopScanner
-);
-
-
-// CREATE ORDER AND OPEN SEPARATE PAYMENT PAGE
-
-payButton.addEventListener("click", async () => {
-
-  if (!customerReady || !customerAuth.currentUser) {
-    statusText.textContent = "Please wait for customer login.";
-    return;
-  }
-
-  if (!cart.length) {
-    statusText.textContent = "Your cart is empty.";
-    return;
-  }
-
-  payButton.disabled = true;
-  payButton.textContent = "Creating Order...";
-
-  try {
-
-    const createOrder = httpsCallable(
-      customerFunctions,
-      "createOrder"
-    );
-
-    const response = await createOrder({
-
-      storeId: STORE_ID,
-
-      items: cart.map(item => ({
-        barcode: String(item.barcode || item.id),
-        quantity: item.quantity
-      }))
-
-    });
-
-    const order = response.data;
-
-    if (!order || !order.orderId) {
-      throw new Error("Order ID was not returned.");
-    }
-
-    window.location.href =
-      "payment.html?orderId=" +
-      encodeURIComponent(order.orderId);
-
-  } catch (error) {
-
-    console.error("Order creation error:", error);
-
-    statusText.textContent =
-      error.code === "functions/failed-precondition"
-        ? "Stock is insufficient. Please update your cart."
-        : "Could not create order: " +
-          (error.message || "Please try again.");
-
-    payButton.disabled = false;
-    payButton.textContent = "Continue to Payment";
-
-  }
-
+document.getElementById("searchBarcode").addEventListener("click",()=>{
+  searchBarcode(document.getElementById("barcodeInput").value);
 });
 
+document.getElementById("barcodeInput").addEventListener("keydown",event=>{
+  if(event.key==="Enter")searchBarcode(event.target.value);
+});
 
-// LOGOUT
+document.getElementById("addDetailButton").addEventListener("click",()=>{
+  if(selectedProduct)addToCart(selectedProduct);
+});
 
-document.getElementById("logoutButton").addEventListener(
-  "click",
-  async () => {
+document.getElementById("filterInput").addEventListener("input",event=>{
+  const term=event.target.value.toLowerCase();
+  renderProducts(products.filter(p=>
+    String(p.name||"").toLowerCase().includes(term)||
+    String(p.barcode||p.id).includes(term)
+  ));
+});
 
-    await stopScanner();
+function addToCart(product){
+  const stock=Number(product.stock||0);
+  const found=cart.find(item=>item.id===product.id);
 
-    await signOut(customerAuth);
-
-    window.location.replace("login.html");
-
+  if(stock<=0){
+    statusText.textContent="This product is out of stock.";
+    return;
   }
-);
+
+  if(found){
+    if(found.quantity>=stock){
+      statusText.textContent="Available stock limit reached.";
+      return;
+    }
+    found.quantity++;
+  }else{
+    cart.push({...product,quantity:1});
+  }
+
+  renderCart();
+  statusText.textContent=(product.name||"Product")+" added to cart.";
+}
+
+function changeQuantity(id,change){
+  const item=cart.find(p=>p.id===id);
+  if(!item)return;
+
+  const next=item.quantity+change;
+
+  if(next<=0){
+    cart=cart.filter(p=>p.id!==id);
+  }else if(next<=Number(item.stock||0)){
+    item.quantity=next;
+  }else{
+    statusText.textContent="Available stock limit reached.";
+  }
+
+  renderCart();
+}
+
+function renderCart(){
+  cartList.innerHTML="";
+
+  if(!cart.length){
+    cartList.innerHTML='<p class="empty">Your cart is empty.</p>';
+  }
+
+  cart.forEach(item=>{
+    const row=document.createElement("div");
+    row.className="cart-item";
+
+    const info=document.createElement("div");
+    const name=document.createElement("strong");
+    name.textContent=item.name||"Product";
+
+    const detail=document.createElement("small");
+    detail.textContent="₹"+Number(item.price).toFixed(2)+" each";
+    info.append(name,detail);
+
+    const controls=document.createElement("div");
+    controls.className="qty";
+
+    const minus=document.createElement("button");
+    minus.textContent="−";
+    minus.addEventListener("click",()=>changeQuantity(item.id,-1));
+
+    const count=document.createElement("span");
+    count.textContent=item.quantity;
+
+    const plus=document.createElement("button");
+    plus.textContent="+";
+    plus.addEventListener("click",()=>changeQuantity(item.id,1));
+
+    controls.append(minus,count,plus);
+    row.append(info,controls);
+    cartList.appendChild(row);
+  });
+
+  const subtotal=cart.reduce((sum,p)=>sum+Number(p.price)*p.quantity,0);
+  const gst=subtotal*0.18;
+  const total=subtotal+gst;
+
+  document.getElementById("subtotal").textContent="₹"+subtotal.toFixed(2);
+  document.getElementById("gst").textContent="₹"+gst.toFixed(2);
+  document.getElementById("total").textContent="₹"+total.toFixed(2);
+
+  payButton.disabled=!cart.length;
+}
+
+// Barcode camera
+document.getElementById("startScan").addEventListener("click",async()=>{
+  if(scannerRunning)return;
+
+  try{
+    scanner=new Html5Qrcode("reader");
+
+    await scanner.start(
+      {facingMode:"environment"},
+      {fps:10,qrbox:{width:250,height:140}},
+      async decodedText=>{
+        if(handlingScan)return;
+        handlingScan=true;
+        searchBarcode(decodedText);
+        await stopScanner();
+        handlingScan=false;
+      },
+      ()=>{}
+    );
+
+    scannerRunning=true;
+    document.getElementById("startScan").disabled=true;
+    document.getElementById("stopScan").disabled=false;
+    statusText.textContent="Camera active. Scan a product barcode.";
+  }catch(error){
+    console.error(error);
+    statusText.textContent="Camera could not start. Allow camera permission.";
+  }
+});
+
+async function stopScanner(){
+  if(scanner&&scannerRunning){
+    try{await scanner.stop();}catch(e){console.warn(e);}
+    try{await scanner.clear();}catch(e){console.warn(e);}
+  }
+
+  scannerRunning=false;
+  document.getElementById("startScan").disabled=false;
+  document.getElementById("stopScan").disabled=true;
+}
+
+document.getElementById("stopScan").addEventListener("click",stopScanner);
+
+// Create pending order directly in Firestore (no Cloud Functions)
+payButton.addEventListener("click",async()=>{
+  if(!customerReady||!customerAuth.currentUser){
+    statusText.textContent="Please wait for customer login.";
+    return;
+  }
+
+  if(!cart.length)return;
+
+  payButton.disabled=true;
+  payButton.textContent="Creating Order...";
+
+  try{
+    const subtotal=cart.reduce(
+      (sum,item)=>sum+Number(item.price)*item.quantity,0
+    );
+    const tax=subtotal*0.18;
+    const total=subtotal+tax;
+
+    const orderItems=cart.map(item=>({
+      barcode:String(item.barcode||item.id),
+      name:String(item.name||"Product"),
+      price:Number(item.price),
+      quantity:Number(item.quantity)
+    }));
+
+    const orderRef=await addDoc(
+      collection(db,"stores",STORE_ID,"orders"),
+      {
+        userId:customerAuth.currentUser.uid,
+        items:orderItems,
+        subtotal:Number(subtotal.toFixed(2)),
+        tax:Number(tax.toFixed(2)),
+        total:Number(total.toFixed(2)),
+        status:"pending",
+        paymentStatus:"unpaid",
+        paymentMode:"demo",
+        createdAt:serverTimestamp()
+      }
+    );
+
+    window.location.href=
+      "payment.html?orderId="+encodeURIComponent(orderRef.id);
+
+  }catch(error){
+    console.error("Order creation error:",error);
+    statusText.textContent="Could not create order: "+error.message;
+    payButton.disabled=false;
+    payButton.textContent="Continue to Checkout";
+  }
+});
+
+document.getElementById("logoutButton").addEventListener("click",async()=>{
+  await stopScanner();
+  await signOut(customerAuth);
+  window.location.replace("login.html");
+});
 
 </script>
-
 </body>
 </html>
