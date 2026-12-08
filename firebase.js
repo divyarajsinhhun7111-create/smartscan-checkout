@@ -15,7 +15,6 @@ import {
   getFunctions
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js";
 
-// Firebase Configuration
 const firebaseConfig = {
   apiKey: "AIzaSyDZ-_9TcDXQITKRrg7LXDJpLQzxzNax-RE",
   authDomain: "smartscan-checkout.firebaseapp.com",
@@ -26,9 +25,8 @@ const firebaseConfig = {
   measurementId: "G-7MBE0NST5N"
 };
 
-// Employee Production App
+// Employee Firebase App
 const app = initializeApp(firebaseConfig);
-
 const db = getFirestore(app);
 const auth = getAuth(app);
 const functions = getFunctions(app);
@@ -38,12 +36,9 @@ const authReady = setPersistence(
   browserLocalPersistence
 );
 
-// Customer Production App
-const customerApp = initializeApp(
-  firebaseConfig,
-  "customerApp"
-);
-
+// Customer Firebase App
+const customerApp = initializeApp(firebaseConfig, "customerApp");
+const customerDb = getFirestore(customerApp);
 const customerAuth = getAuth(customerApp);
 const customerFunctions = getFunctions(customerApp);
 
@@ -52,7 +47,6 @@ const customerAuthReady = setPersistence(
   browserLocalPersistence
 );
 
-// Export Firebase Services
 export {
   app,
   db,
@@ -60,6 +54,7 @@ export {
   functions,
   authReady,
   customerApp,
+  customerDb,
   customerAuth,
   customerFunctions,
   customerAuthReady
