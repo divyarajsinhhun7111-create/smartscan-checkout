@@ -35,8 +35,39 @@ service cloud.firestore {
     }
 
     match /stores/{storeId}/orders/{orderId} {
-      allow read: if isEmployeeFor(storeId);
-      allow write: if false;
+
+      // Customer can read own order; employee can read store orders.
+      allow read: if signedIn()
+        && (
+          resource.data.userId == request.auth.uid
+          || isEmployeeFor(storeId)
+        );
+
+      // Customer can create own pending order.
+      allow create: if signedIn()
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.status == "pending"
+        && request.resource.data.paymentStatus == "unpaid"
+        && request.resource.data.total is number
+        && request.resource.data.items is list;
+
+      // Employee can confirm a pending demo payment.
+      allow update: if isEmployeeFor(storeId)
+        && resource.data.status == "pending"
+        && resource.data.paymentStatus == "unpaid"
+        && request.resource.data.status == "paid_demo"
+        && request.resource.data.paymentStatus == "paid_demo"
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly([
+            "status",
+            "paymentStatus",
+            "paymentMode",
+            "confirmedBy",
+            "confirmedAt"
+          ]);
+
+      allow delete: if false;
     }
   }
 }
