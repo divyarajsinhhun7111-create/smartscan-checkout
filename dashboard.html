@@ -4,86 +4,236 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SmartScan - Employee Dashboard</title>
+<title>SmartScan | Employee Dashboard</title>
 <script src="https://unpkg.com/html5-qrcode"></script>
 
 <style>
 *{box-sizing:border-box}
 :root{
-  --bg:#09051a;--panel:#17102c;--panel2:#21143b;
-  --border:#493467;--text:#f5f3ff;--muted:#a99abd;
-  --purple:#a855f7;--green:#4ade80;--red:#fb7185;--yellow:#fbbf24;
+  --bg:#090611;
+  --panel:#151024;
+  --panel2:#201735;
+  --panel3:#291d40;
+  --border:rgba(192,132,252,.18);
+  --text:#f8f5ff;
+  --muted:#a99abd;
+  --purple:#a855f7;
+  --purple2:#7e22ce;
+  --green:#4ade80;
+  --red:#fb7185;
+  --yellow:#fbbf24;
 }
 body{
-  margin:0;min-height:100vh;padding:22px 15px;
-  font-family:Arial,sans-serif;color:var(--text);
-  background:linear-gradient(135deg,#09051a,#180b2d,#09051a);
+  margin:0;
+  min-height:100vh;
+  padding:25px 18px;
+  font-family:Inter,Arial,sans-serif;
+  color:var(--text);
+  background:
+    radial-gradient(circle at 10% 0%,#32154f 0,transparent 32%),
+    radial-gradient(circle at 100% 30%,#24103d 0,transparent 30%),
+    var(--bg);
 }
-.container{max-width:850px;margin:auto}
+button,input{font:inherit}
+button{cursor:pointer}
+.container{max-width:1180px;margin:auto}
 .header{
-  display:flex;justify-content:space-between;align-items:center;
-  gap:12px;margin-bottom:25px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+  margin-bottom:28px;
 }
-.logo{font-size:25px;font-weight:800;color:#d8a5ff}
-.tag{color:var(--muted);font-size:12px;margin-top:5px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-icon{
+  width:48px;height:48px;border-radius:15px;
+  display:grid;place-items:center;
+  background:linear-gradient(135deg,#c084fc,#7e22ce);
+  font-size:22px;font-weight:900;
+  box-shadow:0 8px 25px #9333ea55;
+}
+.logo{font-size:25px;font-weight:900;letter-spacing:-.8px}
+.logo span{color:#c084fc}
+.tagline{color:var(--muted);font-size:12px;margin-top:4px}
+.profile{
+  display:flex;align-items:center;gap:10px;
+  background:#ffffff09;border:1px solid var(--border);
+  padding:10px 14px;border-radius:14px;
+}
+.profile-dot{
+  width:9px;height:9px;border-radius:50%;
+  background:var(--green);box-shadow:0 0 12px var(--green);
+}
+.profile small{color:var(--muted);font-size:11px}
+.hero{
+  padding:29px;
+  border:1px solid var(--border);
+  border-radius:24px;
+  background:linear-gradient(115deg,#281442,#19102b 65%,#24123a);
+  margin-bottom:22px;
+  position:relative;overflow:hidden;
+}
+.hero:after{
+  content:"";position:absolute;
+  width:250px;height:250px;border-radius:50%;
+  background:#a855f722;right:-65px;top:-110px;
+  filter:blur(5px);
+}
+.hero h1{font-size:29px;margin:0 0 9px;letter-spacing:-.8px}
+.hero p{color:#c0b2d3;font-size:14px;line-height:1.6;margin:0}
+.hero-label{
+  display:inline-block;margin-bottom:12px;
+  color:#d8b4fe;font-size:11px;font-weight:800;
+  letter-spacing:1.5px;
+}
+.stats{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:15px;margin-bottom:22px;
+}
+.stat{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:18px;padding:19px;
+}
+.stat-label{font-size:12px;color:var(--muted)}
+.stat-value{font-size:27px;font-weight:850;margin-top:9px}
+.stat-icon{
+  float:right;width:36px;height:36px;
+  display:grid;place-items:center;border-radius:12px;
+  background:#a855f722;color:#d8b4fe;
+}
+.layout{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:18px;align-items:start;
+}
 .card{
-  background:var(--panel);border:1px solid var(--border);
-  border-radius:19px;padding:22px;margin-bottom:18px;
-  box-shadow:0 15px 40px #0005;
+  background:linear-gradient(145deg,#19132a,#130e20);
+  border:1px solid var(--border);
+  border-radius:20px;padding:22px;
+  box-shadow:0 14px 35px #0003;
+  margin-bottom:18px;
+  min-width:0;
 }
-h2{margin:0 0 8px;font-size:21px}
-.subtitle{color:var(--muted);font-size:13px;line-height:1.6}
-input{
-  width:100%;padding:15px;margin-top:15px;border-radius:11px;
-  border:1px solid var(--border);outline:none;
-  background:var(--panel2);color:white;font-size:14px;
+.card-heading{
+  display:flex;justify-content:space-between;
+  align-items:center;gap:12px;margin-bottom:8px;
 }
-button,.action-link{
-  display:block;width:100%;border:0;padding:15px;border-radius:11px;
-  font-size:14px;font-weight:bold;cursor:pointer;margin-top:12px;
-  text-align:center;text-decoration:none;
+.card h2{font-size:18px;margin:0}
+.subtitle{color:var(--muted);font-size:12px;line-height:1.7}
+.eyebrow{
+  color:#c084fc;font-size:10px;
+  font-weight:800;letter-spacing:1.4px;
+  margin-bottom:9px;
 }
-.primary,.action-link{
-  background:linear-gradient(135deg,#a855f7,#7e22ce);color:white;
+.btn{
+  width:100%;border:0;border-radius:12px;
+  padding:14px 16px;margin-top:12px;
+  font-size:13px;font-weight:800;
+  transition:transform .2s,filter .2s;
+}
+.btn:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.primary{
+  color:white;
+  background:linear-gradient(110deg,#9333ea,#a855f7);
+  box-shadow:0 7px 20px #9333ea30;
 }
 .secondary{
-  background:var(--panel2);color:white;border:1px solid var(--border);
+  color:#e9d5ff;background:#2a1d40;
+  border:1px solid #68458a;
 }
-.danger{background:#431c32;color:#fb7185;border:1px solid #74304c}
-button:disabled{opacity:.5;cursor:not-allowed}
+.danger{
+  color:#fda4af;background:#3b192c;
+  border:1px solid #71314d;
+}
+input{
+  width:100%;margin-top:15px;
+  padding:15px;border-radius:12px;
+  border:1px solid var(--border);
+  outline:none;background:var(--panel2);
+  color:white;font-size:14px;
+}
+input:focus{border-color:#a855f7;box-shadow:0 0 0 3px #a855f722}
 #reader{
-  width:100%;max-width:430px;margin:18px auto 0;
-  overflow:hidden;border-radius:12px;
+  width:100%;max-width:420px;
+  margin:17px auto 0;overflow:hidden;
+  border-radius:14px;
 }
+.message{
+  padding:13px 14px;border-radius:12px;
+  background:#281b3b;color:#d8b4fe;
+  font-size:12px;line-height:1.6;margin-top:14px;
+}
+.message.success{background:#123526;color:#86efac}
+.message.error{background:#401b2b;color:#fda4af}
+.hidden{display:none!important}
 .status{
-  display:inline-block;padding:8px 13px;border-radius:30px;
-  background:#422f13;color:var(--yellow);
-  font-size:12px;font-weight:bold;margin-top:12px;
+  display:inline-flex;padding:7px 11px;
+  border-radius:30px;background:#422f13;
+  color:var(--yellow);font-size:10px;
+  font-weight:900;letter-spacing:.5px;
 }
 .status.paid{background:#123b2b;color:var(--green)}
 .item{
-  display:flex;justify-content:space-between;gap:12px;
-  padding:13px 0;border-bottom:1px solid var(--border);font-size:14px;
+  display:flex;justify-content:space-between;
+  align-items:center;gap:12px;
+  padding:13px 0;border-bottom:1px solid var(--border);
+  font-size:13px;
 }
 .item:last-child{border-bottom:0}
 .item small{display:block;color:var(--muted);margin-top:5px}
 .total{
-  display:flex;justify-content:space-between;padding-top:16px;
-  margin-top:12px;border-top:1px solid var(--border);
-  font-size:20px;font-weight:bold;
+  display:flex;justify-content:space-between;
+  padding-top:16px;margin-top:12px;
+  border-top:1px solid var(--border);
+  font-size:19px;font-weight:850;
 }
-.message{
-  padding:13px;border-radius:11px;background:var(--panel2);
-  color:var(--muted);font-size:13px;line-height:1.6;margin-top:14px;
+.order-tabs{
+  display:flex;gap:8px;margin:17px 0 13px;
 }
-.success{color:var(--green)}
-.error{color:var(--red)}
-.hidden{display:none!important}
-.quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
-.quick-grid a{margin:0}
-@media(max-width:480px){
-  .card{padding:17px}.logo{font-size:21px}
-  .quick-grid{grid-template-columns:1fr}
+.tab{
+  flex:1;padding:11px 8px;border-radius:10px;
+  background:#211832;border:1px solid var(--border);
+  color:var(--muted);font-size:12px;font-weight:800;
+}
+.tab.active{
+  background:#58258b;color:white;border-color:#a855f7;
+}
+.order-list{display:flex;flex-direction:column;gap:9px}
+.order-entry{
+  width:100%;text-align:left;
+  background:#211832;border:1px solid var(--border);
+  border-radius:13px;padding:13px;color:white;
+  display:flex;justify-content:space-between;
+  align-items:center;gap:10px;
+}
+.order-entry:hover{border-color:#a855f7;background:#2b1c40}
+.order-entry strong{font-size:12px;overflow-wrap:anywhere}
+.order-entry small{display:block;color:var(--muted);margin-top:5px;font-size:10px}
+.order-entry .amount{font-weight:850;color:#e9d5ff;white-space:nowrap}
+.empty{
+  padding:22px 12px;text-align:center;
+  color:var(--muted);font-size:12px;
+  background:#211832;border-radius:12px;
+}
+.section-title{margin:0 0 13px}
+.footer{
+  text-align:center;color:#786a8c;
+  font-size:11px;padding:18px 0 8px;
+}
+@media(max-width:760px){
+  .layout{grid-template-columns:1fr}
+}
+@media(max-width:520px){
+  body{padding:17px 12px}
+  .hero{padding:22px}
+  .hero h1{font-size:24px}
+  .stats{gap:9px}
+  .stat{padding:14px 11px}
+  .stat-value{font-size:22px}
+  .stat-label{font-size:10px}
+  .card{padding:17px}
+  .profile{padding:8px}
 }
 </style>
 </head>
@@ -91,76 +241,150 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <body>
 <div class="container">
 
-  <div class="header">
+  <header class="header">
+    <div class="brand">
+      <div class="brand-icon">S</div>
+      <div>
+        <div class="logo">Smart<span>Scan</span></div>
+        <div class="tagline">Smart Retail Management System</div>
+      </div>
+    </div>
+    <div class="profile">
+      <span class="profile-dot"></span>
+      <div>
+        <strong style="font-size:12px">Employee</strong><br>
+        <small>Online Session</small>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-label">EMPLOYEE CONTROL CENTER</div>
+    <h1>Welcome to your Dashboard</h1>
+    <p>Manage products, verify customer orders and keep your store inventory updated.</p>
+  </section>
+
+  <section class="stats">
+    <div class="stat">
+      <span class="stat-icon">◷</span>
+      <div class="stat-label">Pending Orders</div>
+      <div class="stat-value" id="pendingCount">—</div>
+    </div>
+    <div class="stat">
+      <span class="stat-icon">✓</span>
+      <div class="stat-label">Completed Orders</div>
+      <div class="stat-value" id="completedCount">—</div>
+    </div>
+    <div class="stat">
+      <span class="stat-icon">▣</span>
+      <div class="stat-label">Total Orders</div>
+      <div class="stat-value" id="totalCount">—</div>
+    </div>
+  </section>
+
+  <main class="layout">
+
     <div>
-      <div class="logo">SmartScan</div>
-      <div class="tag">Employee Dashboard</div>
-    </div>
-    <div class="tag">EMPLOYEE PANEL</div>
-  </div>
+      <section class="card">
+        <div class="eyebrow">INVENTORY MANAGEMENT</div>
+        <div class="card-heading">
+          <h2>Product Management</h2>
+          <span style="color:#c084fc;font-size:20px">▦</span>
+        </div>
+        <p class="subtitle">
+          Add products, scan barcodes and upload product photos to your store.
+        </p>
+        <a class="btn primary" href="add-product.html"
+           style="display:block;text-align:center;text-decoration:none">
+          + Add Product & Upload Photo
+        </a>
+      </section>
 
-  <!-- EMPLOYEE PRODUCT ACTIONS -->
-  <div class="card">
-    <h2>Product Management</h2>
-    <div class="subtitle">
-      Add new products, scan product barcodes and upload product photos.
-    </div>
-    <a class="action-link" href="add-product.html">
-      + Add Product / Barcode Scanner / Photo Upload
-    </a>
-  </div>
+      <section class="card">
+        <div class="eyebrow">ORDER MANAGEMENT</div>
+        <div class="card-heading">
+          <h2>Orders Overview</h2>
+          <button id="refreshOrdersBtn"
+            class="tab" style="flex:0 0 auto;margin:0">↻ Refresh</button>
+        </div>
+        <p class="subtitle">View pending and completed customer orders.</p>
 
-  <!-- ORDER QR VERIFICATION -->
-  <div class="card">
-    <h2>QR Code Payment Check</h2>
-    <div class="subtitle">
-      Scan the customer's Order QR code or enter the Order ID manually.
-    </div>
+        <div class="order-tabs">
+          <button class="tab active" id="pendingTab">Pending</button>
+          <button class="tab" id="completedTab">Completed</button>
+        </div>
 
-    <button class="primary" id="startScanBtn">Scan Order QR</button>
-    <div id="reader" class="hidden"></div>
-
-    <button class="secondary hidden" id="stopScanBtn">Stop Scanner</button>
-
-    <div style="text-align:center;margin:17px 0;color:var(--muted)">OR</div>
-
-    <input type="text" id="orderInput"
-      placeholder="Enter Order ID" autocomplete="off">
-
-    <button class="secondary" id="searchBtn">Find Order</button>
-    <div id="message" class="message hidden"></div>
-  </div>
-
-  <!-- ORDER DETAILS -->
-  <div class="card hidden" id="orderCard">
-    <h2>Order Details</h2>
-    <div class="subtitle" id="orderIdDisplay"></div>
-
-    <div id="orderStatus" class="status">PENDING</div>
-    <div id="orderItems" style="margin-top:18px"></div>
-
-    <div class="total">
-      <span>Total Amount</span>
-      <span id="orderTotal">₹0.00</span>
+        <div id="pendingList" class="order-list"></div>
+        <div id="completedList" class="order-list hidden"></div>
+        <div id="listMessage" class="message hidden"></div>
+      </section>
     </div>
 
-    <div class="message" id="orderNote">
-      Check the order details before confirming.
+    <div>
+      <section class="card">
+        <div class="eyebrow">PAYMENT VERIFICATION</div>
+        <div class="card-heading">
+          <h2>QR Code Payment Check</h2>
+          <span style="color:#c084fc;font-size:20px">▦</span>
+        </div>
+        <p class="subtitle">
+          Scan the customer's Order QR code or enter the Order ID manually.
+        </p>
+
+        <button class="btn primary" id="startScanBtn">▦ Scan Order QR</button>
+        <div id="reader" class="hidden"></div>
+        <button class="btn secondary hidden" id="stopScanBtn">Stop Scanner</button>
+
+        <div style="text-align:center;margin:17px 0;color:var(--muted);font-size:11px">
+          OR ENTER ORDER ID
+        </div>
+
+        <input type="text" id="orderInput"
+          placeholder="Enter customer Order ID" autocomplete="off">
+
+        <button class="btn secondary" id="searchBtn">Find Order</button>
+        <div id="message" class="message hidden"></div>
+      </section>
+
+      <section class="card hidden" id="orderCard">
+        <div class="eyebrow">ORDER DETAILS</div>
+        <div class="card-heading">
+          <h2>Selected Order</h2>
+          <span id="orderStatus" class="status">PENDING</span>
+        </div>
+
+        <p class="subtitle" id="orderIdDisplay"></p>
+        <div id="orderItems" style="margin-top:16px"></div>
+
+        <div class="total">
+          <span>Total Amount</span>
+          <span id="orderTotal">₹0.00</span>
+        </div>
+
+        <div class="message" id="orderNote">
+          Check the order details before confirming.
+        </div>
+
+        <button class="btn primary" id="confirmBtn">
+          Confirm Demo Payment & Deduct Stock
+        </button>
+      </section>
     </div>
+  </main>
 
-    <button class="primary" id="confirmBtn">
-      Confirm Demo Payment & Deduct Stock
-    </button>
-  </div>
+  <button class="btn danger" id="logoutBtn">Log Out</button>
 
-  <button class="danger" id="logoutBtn">Logout</button>
+  <footer class="footer">
+    SmartScan Checkout System · Employee Portal
+  </footer>
 </div>
 
 <script type="module">
 import {db,auth,authReady} from "./firebase.js";
 
 import {
-  doc,getDoc,runTransaction,serverTimestamp
+  doc,getDoc,runTransaction,serverTimestamp,
+  collection,getDocs
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 import {
@@ -174,6 +398,8 @@ let currentOrderId=null;
 let scanner=null;
 let scannerRunning=false;
 let busy=false;
+let allOrders=[];
+let activeTab="pending";
 
 const orderCard=document.getElementById("orderCard");
 const messageBox=document.getElementById("message");
@@ -187,10 +413,23 @@ function showMessage(message,type=""){
   messageBox.textContent=message;
   messageBox.className="message";
   if(type) messageBox.classList.add(type);
+  messageBox.classList.remove("hidden");
 }
 
 function hideMessage(){
   messageBox.classList.add("hidden");
+}
+
+function showListMessage(message,type=""){
+  const box=document.getElementById("listMessage");
+  box.textContent=message;
+  box.className="message";
+  if(type) box.classList.add(type);
+  box.classList.remove("hidden");
+}
+
+function hideListMessage(){
+  document.getElementById("listMessage").classList.add("hidden");
 }
 
 function setBusy(value){
@@ -259,7 +498,7 @@ function showOrder(orderId,order){
   });
 
   if(order.status==="paid_demo"&&order.paymentStatus==="paid_demo"){
-    status.textContent="DEMO PAYMENT CONFIRMED";
+    status.textContent="COMPLETED";
     status.className="status paid";
     note.textContent=
       "This order has already been confirmed. Stock has already been processed.";
@@ -267,7 +506,7 @@ function showOrder(orderId,order){
     confirmBtn.disabled=true;
     confirmBtn.textContent="Already Confirmed";
   }else{
-    status.textContent="PENDING VERIFICATION";
+    status.textContent="PENDING";
     status.className="status";
     note.textContent=
       "Verify the products and amount before confirming this demo order.";
@@ -358,7 +597,7 @@ async function confirmOrder(){
 
       const productSnapshots=[];
 
-      // Read every product before making any transaction writes.
+      // Read all products before making transaction writes.
       for(const product of productRefs){
         const snap=await transaction.get(product.ref);
 
@@ -369,7 +608,7 @@ async function confirmOrder(){
         productSnapshots.push({product,snap});
       }
 
-      // Check all stock quantities first.
+      // Validate stock for every product.
       for(const entry of productSnapshots){
         const stock=Number(entry.snap.data().stock);
         const required=entry.product.quantity;
@@ -382,7 +621,7 @@ async function confirmOrder(){
         }
       }
 
-      // Deduct stock only after all products pass validation.
+      // Deduct stock after all validation succeeds.
       for(const entry of productSnapshots){
         const stock=Number(entry.snap.data().stock);
 
@@ -391,7 +630,6 @@ async function confirmOrder(){
         });
       }
 
-      // Confirm the order in the same transaction.
       transaction.update(orderRef,{
         status:"paid_demo",
         paymentStatus:"paid_demo",
@@ -402,6 +640,7 @@ async function confirmOrder(){
     });
 
     await findOrder(orderIdToConfirm);
+    await loadOrders();
 
     showMessage(
       "Demo payment confirmed successfully. Product stock has been updated.",
@@ -410,14 +649,133 @@ async function confirmOrder(){
 
   }catch(error){
     console.error(error);
-    showMessage(
-      error.message||"Confirmation failed. Please try again.",
-      "error"
-    );
+    showMessage(error.message||"Confirmation failed. Please try again.","error");
   }finally{
     setBusy(false);
   }
 }
+
+function setTab(tab){
+  activeTab=tab;
+
+  document.getElementById("pendingTab").classList.toggle(
+    "active",tab==="pending"
+  );
+  document.getElementById("completedTab").classList.toggle(
+    "active",tab==="completed"
+  );
+
+  document.getElementById("pendingList").classList.toggle(
+    "hidden",tab!=="pending"
+  );
+  document.getElementById("completedList").classList.toggle(
+    "hidden",tab!=="completed"
+  );
+}
+
+function createOrderEntry(orderId,order){
+  const button=document.createElement("button");
+  button.className="order-entry";
+  button.type="button";
+
+  const left=document.createElement("div");
+  const title=document.createElement("strong");
+  title.textContent="Order "+orderId;
+
+  const small=document.createElement("small");
+  small.textContent=
+    (order.items||[]).length+" product line(s)";
+
+  left.append(title,small);
+
+  const right=document.createElement("span");
+  right.className="amount";
+  right.textContent=money(order.total);
+
+  button.append(left,right);
+  button.addEventListener("click",()=>findOrder(orderId));
+
+  return button;
+}
+
+async function loadOrders(){
+  if(!employee) return;
+
+  hideListMessage();
+
+  const pendingList=document.getElementById("pendingList");
+  const completedList=document.getElementById("completedList");
+
+  pendingList.innerHTML="";
+  completedList.innerHTML="";
+
+  try{
+    const ordersRef=collection(db,"stores",STORE_ID,"orders");
+    const snapshot=await getDocs(ordersRef);
+
+    allOrders=snapshot.docs.map(item=>({
+      id:item.id,
+      data:item.data()
+    }));
+
+    const pending=allOrders.filter(item=>
+      item.data.status==="pending" &&
+      item.data.paymentStatus==="unpaid"
+    );
+
+    const completed=allOrders.filter(item=>
+      item.data.status==="paid_demo" &&
+      item.data.paymentStatus==="paid_demo"
+    );
+
+    document.getElementById("pendingCount").textContent=pending.length;
+    document.getElementById("completedCount").textContent=completed.length;
+    document.getElementById("totalCount").textContent=allOrders.length;
+
+    if(pending.length===0){
+      const empty=document.createElement("div");
+      empty.className="empty";
+      empty.textContent="No pending orders right now.";
+      pendingList.appendChild(empty);
+    }else{
+      pending.forEach(item=>{
+        pendingList.appendChild(createOrderEntry(item.id,item.data));
+      });
+    }
+
+    if(completed.length===0){
+      const empty=document.createElement("div");
+      empty.className="empty";
+      empty.textContent="No completed orders yet.";
+      completedList.appendChild(empty);
+    }else{
+      completed.forEach(item=>{
+        completedList.appendChild(createOrderEntry(item.id,item.data));
+      });
+    }
+
+    setTab(activeTab);
+
+  }catch(error){
+    console.error("Order list error:",error);
+    showListMessage(
+      "Unable to load orders. Please check your connection and permissions.",
+      "error"
+    );
+  }
+}
+
+document.getElementById("pendingTab").addEventListener(
+  "click",()=>setTab("pending")
+);
+
+document.getElementById("completedTab").addEventListener(
+  "click",()=>setTab("completed")
+);
+
+document.getElementById("refreshOrdersBtn").addEventListener(
+  "click",loadOrders
+);
 
 document.getElementById("searchBtn").addEventListener("click",()=>{
   findOrder(document.getElementById("orderInput").value);
@@ -499,6 +857,8 @@ async function start(){
     try{
       employee=await checkEmployee(user);
       employee.uid=user.uid;
+      await loadOrders();
+
     }catch(error){
       console.error(error);
       showMessage(error.message,"error");
