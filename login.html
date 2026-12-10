@@ -4,124 +4,546 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SmartScan - Login</title>
+<title>SmartScan - Secure Login</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;font-family:Arial;background:radial-gradient(circle at 15% 15%,#54218b55,transparent 35%),radial-gradient(circle at 85% 85%,#a21caf33,transparent 35%),#09051a;color:#f5f3ff}
-.card{width:100%;max-width:430px;padding:32px;background:#19102e;border:1px solid #69458b;border-radius:22px;box-shadow:0 20px 70px #0008}
-.brand{font-size:22px;font-weight:800;margin-bottom:30px}
-.brand span{color:#c084fc}
-h1{margin:0 0 8px;font-size:28px}
-.sub{color:#aaa0c2;font-size:14px;line-height:1.5;margin-bottom:25px}
-label{display:block;margin:17px 0 8px;font-size:13px;font-weight:bold;color:#e9d5ff}
-input{width:100%;padding:14px;border:1px solid #493467;border-radius:11px;background:#100a20;color:white;font-size:15px;outline:none}
-input:focus{border-color:#c084fc}
-button,.employee{width:100%;display:block;margin-top:18px;padding:14px;border:0;border-radius:11px;background:linear-gradient(100deg,#9333ea,#c026d3,#a855f7);color:white;font-size:15px;font-weight:bold;text-align:center;text-decoration:none;cursor:pointer}
-button:disabled{opacity:.6}
-.secondary{background:#302044;border:1px solid #68458a}
-#message{min-height:22px;text-align:center;margin-top:18px;font-size:13px;color:#d8b4fe}
-.small{text-align:center;color:#aaa0c2;font-size:13px;margin-top:18px}
-.small a{color:#d8b4fe;cursor:pointer}
+
+:root{
+  --bg:#09051a;
+  --panel:#17102c;
+  --panel2:#21143b;
+  --border:rgba(192,132,252,.22);
+  --text:#f8f7ff;
+  --muted:#aaa0c2;
+  --purple:#a855f7;
+  --pink:#c026d3;
+}
+
+body{
+  margin:0;
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:24px;
+  font-family:Arial,sans-serif;
+  color:var(--text);
+  background:
+    radial-gradient(circle at 15% 15%,#7c3aed35,transparent 35%),
+    radial-gradient(circle at 85% 85%,#c026d335,transparent 35%),
+    var(--bg);
+}
+
+.wrapper{
+  width:100%;
+  max-width:440px;
+}
+
+.card{
+  padding:34px;
+  background:linear-gradient(145deg,#1c1233,#120b23);
+  border:1px solid var(--border);
+  border-radius:25px;
+  box-shadow:0 25px 80px #0009;
+}
+
+.brand{
+  display:flex;
+  align-items:center;
+  gap:11px;
+  margin-bottom:35px;
+}
+
+.logo{
+  width:43px;
+  height:43px;
+  display:grid;
+  place-items:center;
+  border-radius:13px;
+  background:linear-gradient(135deg,#9333ea,#c026d3);
+  font-size:25px;
+  font-weight:900;
+}
+
+.brand-name{
+  font-size:23px;
+  font-weight:900;
+  letter-spacing:-.5px;
+}
+
+.brand-name span{
+  color:#c084fc;
+}
+
+.tag{
+  display:inline-block;
+  padding:7px 11px;
+  margin-bottom:14px;
+  border:1px solid var(--border);
+  border-radius:30px;
+  color:#d8b4fe;
+  background:#a855f711;
+  font-size:11px;
+  font-weight:bold;
+  letter-spacing:1px;
+}
+
+h1{
+  margin:0 0 9px;
+  font-size:29px;
+  letter-spacing:-.7px;
+}
+
+.subtitle{
+  margin:0 0 27px;
+  color:var(--muted);
+  font-size:14px;
+  line-height:1.6;
+}
+
+label{
+  display:block;
+  margin:18px 0 9px;
+  color:#e9d5ff;
+  font-size:13px;
+  font-weight:bold;
+}
+
+.input-wrap{
+  position:relative;
+}
+
+input{
+  width:100%;
+  height:49px;
+  padding:0 14px;
+  border:1px solid #493467;
+  border-radius:12px;
+  outline:none;
+  background:#0e091b;
+  color:white;
+  font-size:14px;
+  transition:.2s;
+}
+
+input:focus{
+  border-color:#c084fc;
+  box-shadow:0 0 0 3px #a855f71c;
+}
+
+input::placeholder{
+  color:#746887;
+}
+
+.password-input{
+  padding-right:75px;
+}
+
+.show-password{
+  position:absolute;
+  top:50%;
+  right:12px;
+  transform:translateY(-50%);
+  padding:7px;
+  border:0;
+  background:transparent;
+  color:#c084fc;
+  font-size:12px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+button{
+  font-family:inherit;
+}
+
+.primary-btn{
+  width:100%;
+  height:51px;
+  margin-top:25px;
+  border:0;
+  border-radius:12px;
+  background:linear-gradient(100deg,#9333ea,#c026d3,#a855f7);
+  color:white;
+  font-size:15px;
+  font-weight:bold;
+  cursor:pointer;
+  box-shadow:0 8px 25px #9333ea35;
+  transition:.2s;
+}
+
+.primary-btn:hover{
+  transform:translateY(-2px);
+  box-shadow:0 12px 30px #9333ea50;
+}
+
+.primary-btn:disabled{
+  opacity:.6;
+  cursor:not-allowed;
+  transform:none;
+}
+
+.switch-text{
+  margin:23px 0 0;
+  text-align:center;
+  color:var(--muted);
+  font-size:13px;
+}
+
+.switch-text button{
+  border:0;
+  background:transparent;
+  color:#d8b4fe;
+  font-size:13px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+.switch-text button:hover{
+  text-decoration:underline;
+}
+
+.separator{
+  display:flex;
+  align-items:center;
+  gap:13px;
+  margin:25px 0 19px;
+  color:#827494;
+  font-size:11px;
+}
+
+.separator:before,
+.separator:after{
+  content:"";
+  height:1px;
+  flex:1;
+  background:#493467;
+}
+
+.employee-btn{
+  width:100%;
+  min-height:49px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:9px;
+  border:1px solid #68458a;
+  border-radius:12px;
+  background:#302044;
+  color:#f3e8ff;
+  font-size:14px;
+  font-weight:bold;
+  text-decoration:none;
+  transition:.2s;
+}
+
+.employee-btn:hover{
+  background:#42285e;
+  border-color:#c084fc;
+}
+
+#message{
+  min-height:20px;
+  margin:17px 0 0;
+  text-align:center;
+  font-size:12px;
+  line-height:1.5;
+  color:#d8b4fe;
+  overflow-wrap:anywhere;
+}
+
+.footer{
+  margin-top:20px;
+  text-align:center;
+  color:#766a8a;
+  font-size:11px;
+}
+
+@media(max-width:480px){
+  body{padding:16px}
+  .card{padding:25px 21px;border-radius:21px}
+  .brand{margin-bottom:29px}
+  h1{font-size:26px}
+}
 </style>
 </head>
+
 <body>
-<div class="card">
-  <div class="brand">⌗ <span>SmartScan</span></div>
-  <h1>Customer Login</h1>
-  <p class="sub">Sign in to start your smart checkout experience.</p>
 
-  <form id="loginForm">
-    <label>Email Address</label>
-    <input id="email" type="email" placeholder="Enter your email" required autocomplete="username">
+<div class="wrapper">
+  <div class="card">
 
-    <label>Password</label>
-    <input id="password" type="password" placeholder="Enter password" required minlength="6" autocomplete="current-password">
+    <div class="brand">
+      <div class="logo">⌗</div>
+      <div class="brand-name">Smart<span>Scan</span></div>
+    </div>
 
-    <button id="submitButton" type="submit">Login to SmartScan →</button>
-  </form>
+    <div class="tag">SMART CHECKOUT EXPERIENCE</div>
 
-  <p class="small" id="toggleText">New customer? <a id="toggleMode">Create Account</a></p>
-  <a class="employee" href="employee.html">Employee Login</a>
-  <p id="message" role="status"></p>
+    <h1 id="heading">Welcome Back</h1>
+
+    <p class="subtitle" id="subtitle">
+      Sign in to your account and enjoy a smarter checkout experience.
+    </p>
+
+    <form id="loginForm">
+
+      <label for="email">Email Address</label>
+      <input
+        id="email"
+        type="email"
+        placeholder="Enter your email address"
+        required
+        autocomplete="username"
+      >
+
+      <label for="password">Password</label>
+
+      <div class="input-wrap">
+        <input
+          id="password"
+          class="password-input"
+          type="password"
+          placeholder="Enter your password"
+          required
+          minlength="6"
+          autocomplete="current-password"
+        >
+
+        <button
+          type="button"
+          class="show-password"
+          id="showPassword"
+        >Show</button>
+      </div>
+
+      <button class="primary-btn" id="submitButton" type="submit">
+        Login to SmartScan →
+      </button>
+
+    </form>
+
+    <p class="switch-text" id="switchText">
+      New customer?
+      <button type="button" id="toggleMode">Create Account</button>
+    </p>
+
+    <div class="separator">OR</div>
+
+    <a class="employee-btn" href="employee.html">
+      <span>▣</span>
+      Employee Login
+    </a>
+
+    <p id="message" role="status" aria-live="polite"></p>
+
+  </div>
+
+  <div class="footer">
+    SMARTSCAN CHECKOUT · SECURE ACCESS
+  </div>
 </div>
 
 <script type="module">
-import {customerAuth,customerAuthReady} from "./firebase.js";
+
+import {
+  customerAuth,
+  customerAuthReady
+} from "./firebase.js";
+
 import {
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
   onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
-const form=document.getElementById("loginForm");
-const emailInput=document.getElementById("email");
-const passwordInput=document.getElementById("password");
-const button=document.getElementById("submitButton");
-const message=document.getElementById("message");
-const toggleText=document.getElementById("toggleText");
-const toggleMode=document.getElementById("toggleMode");
+const form = document.getElementById("loginForm");
+const emailInput = document.getElementById("email");
+const passwordInput = document.getElementById("password");
+const button = document.getElementById("submitButton");
+const message = document.getElementById("message");
+const heading = document.getElementById("heading");
+const subtitle = document.getElementById("subtitle");
+const switchText = document.getElementById("switchText");
+const toggleMode = document.getElementById("toggleMode");
+const showPassword = document.getElementById("showPassword");
 
-let createMode=false;
-let busy=false;
+let createMode = false;
+let busy = false;
+
+function showMessage(text, type = "info"){
+  message.textContent = text;
+
+  if(type === "error"){
+    message.style.color = "#fb7185";
+  }else if(type === "success"){
+    message.style.color = "#86efac";
+  }else{
+    message.style.color = "#d8b4fe";
+  }
+}
+
+function updateMode(){
+
+  if(createMode){
+
+    heading.textContent = "Create Account";
+
+    subtitle.textContent =
+      "Create your customer account to get started with SmartScan.";
+
+    button.textContent = "Create Customer Account →";
+
+    switchText.innerHTML =
+      'Already have an account? <button type="button" id="toggleMode">Login</button>';
+
+  }else{
+
+    heading.textContent = "Welcome Back";
+
+    subtitle.textContent =
+      "Sign in to your account and enjoy a smarter checkout experience.";
+
+    button.textContent = "Login to SmartScan →";
+
+    switchText.innerHTML =
+      'New customer? <button type="button" id="toggleMode">Create Account</button>';
+  }
+
+  document.getElementById("toggleMode").addEventListener("click",()=>{
+    if(busy) return;
+
+    createMode = !createMode;
+    showMessage("");
+    updateMode();
+  });
+
+  passwordInput.value = "";
+  passwordInput.autocomplete =
+    createMode ? "new-password" : "current-password";
+}
+
+toggleMode.addEventListener("click",()=>{
+  if(busy) return;
+
+  createMode = !createMode;
+  showMessage("");
+  updateMode();
+});
+
+showPassword.addEventListener("click",()=>{
+
+  const hidden = passwordInput.type === "password";
+
+  passwordInput.type = hidden ? "text" : "password";
+
+  showPassword.textContent = hidden ? "Hide" : "Show";
+});
 
 await customerAuthReady;
 
 onAuthStateChanged(customerAuth,user=>{
+
   if(user && !busy){
     window.location.replace("customer.html");
   }
+
 });
 
-toggleMode.addEventListener("click",()=>{
-  createMode=!createMode;
-  button.textContent=createMode?"Create Customer Account":"Login to SmartScan →";
-  toggleText.innerHTML=createMode
-    ?'Already have an account? <a id="toggleMode">Login</a>'
-    :'New customer? <a id="toggleMode">Create Account</a>';
-  document.getElementById("toggleMode").addEventListener("click",()=>{
-    createMode=!createMode;
-    button.textContent=createMode?"Create Customer Account":"Login to SmartScan →";
-    toggleText.innerHTML=createMode
-      ?'Already have an account? <a id="toggleMode">Login</a>'
-      :'New customer? <a id="toggleMode">Create Account</a>';
-    document.getElementById("toggleMode").addEventListener("click",()=>location.reload());
-  });
-  message.textContent="";
-});
+form.addEventListener("submit",async(event)=>{
 
-form.addEventListener("submit",async e=>{
-  e.preventDefault();
-  if(busy)return;
-  busy=true;
-  button.disabled=true;
-  message.textContent=createMode?"Creating account...":"Checking login...";
+  event.preventDefault();
+
+  if(busy) return;
+
+  busy = true;
+  button.disabled = true;
+
+  button.textContent = createMode
+    ? "Creating Account..."
+    : "Signing In...";
+
+  showMessage(
+    createMode ? "Creating your account..." : "Verifying your login..."
+  );
 
   try{
-    const email=emailInput.value.trim();
-    const password=passwordInput.value;
+
+    const email = emailInput.value.trim();
+    const password = passwordInput.value;
 
     if(createMode){
-      await createUserWithEmailAndPassword(customerAuth,email,password);
+
+      await createUserWithEmailAndPassword(
+        customerAuth,
+        email,
+        password
+      );
+
     }else{
-      await signInWithEmailAndPassword(customerAuth,email,password);
+
+      await signInWithEmailAndPassword(
+        customerAuth,
+        email,
+        password
+      );
+
     }
 
-    message.textContent="Login successful. Opening checkout...";
+    showMessage("Access successful. Opening SmartScan...", "success");
+
     window.location.replace("customer.html");
+
   }catch(error){
-    console.error(error);
-    const messages={
-      "auth/email-already-in-use":"This email already has an account. Please login.",
-      "auth/invalid-email":"Please enter a valid email address.",
-      "auth/invalid-credential":"Incorrect email or password.",
-      "auth/weak-password":"Password must contain at least 6 characters.",
-      "auth/network-request-failed":"Network error. Please check your internet."
+
+    console.error("Authentication error:",error);
+
+    const errors = {
+
+      "auth/email-already-in-use":
+        "This email already has an account. Please login.",
+
+      "auth/invalid-email":
+        "Please enter a valid email address.",
+
+      "auth/invalid-credential":
+        "Incorrect email or password.",
+
+      "auth/user-not-found":
+        "No account found with this email.",
+
+      "auth/wrong-password":
+        "Incorrect password. Please try again.",
+
+      "auth/weak-password":
+        "Password must contain at least 6 characters.",
+
+      "auth/network-request-failed":
+        "Network error. Please check your internet connection.",
+
+      "auth/too-many-requests":
+        "Too many attempts. Please try again later.",
+
+      "auth/operation-not-allowed":
+        "Email login is not enabled in Firebase Authentication."
+
     };
-    message.textContent=messages[error.code]||"Login failed: "+error.message;
-    busy=false;
-    button.disabled=false;
+
+    showMessage(
+      errors[error.code] || "Login failed: " + error.message,
+      "error"
+    );
+
+    busy = false;
+    button.disabled = false;
+
+    updateMode();
   }
+
 });
+
 </script>
+
 </body>
 </html>
