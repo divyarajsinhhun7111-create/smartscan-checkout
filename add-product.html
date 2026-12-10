@@ -5,233 +5,104 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SmartScan - Add Product</title>
+<script src="https://unpkg.com/html5-qrcode"></script>
 
 <style>
-* {
-  box-sizing: border-box;
+*{box-sizing:border-box}
+:root{
+  --bg:#090817;--panel:#151329;--purple:#8b5cf6;
+  --neon:#c084fc;--text:#f5f3ff;--muted:#aaa4c5;
+  --border:#393052;
 }
-
-:root {
-  --bg: #090817;
-  --panel: #151329;
-  --panel-light: #201b3d;
-  --purple: #8b5cf6;
-  --neon: #c084fc;
-  --text: #f5f3ff;
-  --muted: #aaa4c5;
-  --border: #393052;
+body{
+  margin:0;min-height:100vh;padding:25px 14px;
+  font-family:Arial,sans-serif;color:var(--text);
+  background:radial-gradient(circle at 15% 10%,#38206b55,transparent 35%),
+  radial-gradient(circle at 90% 90%,#6d28d933,transparent 35%),var(--bg);
+  display:flex;align-items:center;justify-content:center;
 }
-
-body {
-  margin: 0;
-  min-height: 100vh;
-  padding: 30px 16px;
-  font-family: Arial, sans-serif;
-  color: var(--text);
-  background:
-    radial-gradient(circle at 15% 10%, #38206b55, transparent 35%),
-    radial-gradient(circle at 90% 90%, #6d28d933, transparent 35%),
-    var(--bg);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.container{
+  width:100%;max-width:620px;padding:28px;
+  background:rgba(21,19,41,.97);border:1px solid var(--border);
+  border-radius:20px;box-shadow:0 0 35px #8b5cf622;
 }
-
-.container {
-  width: 100%;
-  max-width: 560px;
-  padding: 30px;
-  background: rgba(21, 19, 41, 0.96);
-  border: 1px solid var(--border);
-  border-radius: 20px;
-  box-shadow: 0 0 35px #8b5cf622;
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:25px}
+.brand-icon{
+  width:48px;height:48px;display:flex;align-items:center;
+  justify-content:center;border-radius:14px;
+  background:linear-gradient(135deg,#7c3aed,#c084fc);
+  font-size:23px;font-weight:bold;
 }
-
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 28px;
+.brand-name{font-size:20px;font-weight:bold}
+.brand-subtitle{margin-top:4px;color:var(--muted);font-size:12px}
+h1{margin:0 0 8px;font-size:27px}
+.subtitle{margin:0 0 22px;color:var(--muted);font-size:14px;line-height:1.6}
+.access-box{
+  padding:13px 15px;margin-bottom:20px;background:#201b3d;
+  border:1px solid #49366d;border-radius:10px;
+  color:#d8b4fe;font-size:13px;line-height:1.5;
 }
-
-.brand-icon {
-  width: 48px;
-  height: 48px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 14px;
-  background: linear-gradient(135deg, #7c3aed, #c084fc);
-  color: white;
-  font-size: 23px;
-  font-weight: bold;
-  box-shadow: 0 0 20px #a855f755;
+label{display:block;margin:17px 0 8px;color:#e9ddff;font-size:13px;font-weight:bold}
+input{
+  width:100%;padding:14px;border-radius:10px;
+  border:1px solid #44385f;background:#0d0b1b;
+  color:white;font-size:15px;outline:none;
 }
-
-.brand-name {
-  font-size: 20px;
-  font-weight: bold;
-  letter-spacing: 0.5px;
+input:focus{border-color:var(--neon);box-shadow:0 0 0 3px #a855f722}
+input[type=file]{padding:12px}
+button,.back{
+  min-height:45px;padding:12px 16px;border:0;border-radius:10px;
+  font-size:14px;font-weight:bold;text-align:center;
+  text-decoration:none;cursor:pointer;
 }
-
-.brand-subtitle {
-  margin-top: 4px;
-  color: var(--muted);
-  font-size: 12px;
+button{
+  color:white;background:linear-gradient(135deg,#7c3aed,#a855f7);
+  box-shadow:0 5px 18px #8b5cf644;
 }
-
-h1 {
-  margin: 0 0 8px;
-  font-size: 27px;
-  color: white;
+button:disabled{opacity:.55;cursor:not-allowed}
+button:hover:not(:disabled){transform:translateY(-1px)}
+.secondary,.back{
+  background:#292342;color:#e9ddff;border:1px solid #493b68;
 }
-
-.subtitle {
-  margin: 0 0 24px;
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.6;
+.button-row{display:flex;gap:12px;margin-top:24px}
+.button-row button,.button-row a{flex:1}
+.back{display:flex;align-items:center;justify-content:center}
+.scan-area{
+  margin-top:10px;padding:14px;border:1px solid var(--border);
+  border-radius:13px;background:#100e20;
 }
-
-.access-box {
-  padding: 13px 15px;
-  margin-bottom: 22px;
-  background: #201b3d;
-  border: 1px solid #49366d;
-  border-radius: 10px;
-  color: #d8b4fe;
-  font-size: 13px;
-  line-height: 1.5;
+.scan-buttons{display:flex;gap:10px;margin-top:10px}
+.scan-buttons button{flex:1}
+#reader{width:100%;margin-top:12px;overflow:hidden;border-radius:10px}
+#reader video{border-radius:10px}
+.image-box{
+  margin-top:10px;padding:15px;border:1px dashed #7555a8;
+  background:#100e20;border-radius:13px;text-align:center;
 }
-
-.form-section {
-  margin-top: 8px;
+#imagePreview{
+  display:none;width:100%;max-width:230px;max-height:220px;
+  object-fit:contain;margin:0 auto 12px;border-radius:12px;
+  background:white;padding:5px;
 }
-
-label {
-  display: block;
-  margin: 17px 0 8px;
-  color: #e9ddff;
-  font-size: 13px;
-  font-weight: bold;
+.image-hint{font-size:12px;color:var(--muted);line-height:1.6}
+.remove-btn{
+  display:none;background:#7f1d1d;margin:8px auto 0;
+  box-shadow:none;
 }
-
-input {
-  width: 100%;
-  padding: 14px;
-  border-radius: 10px;
-  border: 1px solid #44385f;
-  background: #0d0b1b;
-  color: white;
-  font-size: 15px;
-  outline: none;
-  transition: 0.2s;
+#message{min-height:22px;margin-top:20px;font-size:13px;line-height:1.5}
+.footer{
+  margin-top:25px;padding-top:17px;border-top:1px solid #302945;
+  color:#77718e;text-align:center;font-size:11px;
 }
-
-input::placeholder {
-  color: #77718e;
-}
-
-input:focus {
-  border-color: var(--neon);
-  box-shadow: 0 0 0 3px #a855f722;
-}
-
-input:disabled {
-  opacity: 0.6;
-}
-
-.button-row {
-  display: flex;
-  gap: 12px;
-  margin-top: 25px;
-}
-
-button, .back {
-  min-height: 46px;
-  padding: 13px 17px;
-  border: none;
-  border-radius: 10px;
-  font-size: 14px;
-  font-weight: bold;
-  text-align: center;
-  text-decoration: none;
-  cursor: pointer;
-  transition: 0.2s;
-}
-
-button {
-  flex: 1;
-  color: white;
-  background: linear-gradient(135deg, #7c3aed, #a855f7);
-  box-shadow: 0 5px 18px #8b5cf644;
-}
-
-button:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 7px 22px #a855f766;
-}
-
-button:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
-
-.back {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #e9ddff;
-  background: #292342;
-  border: 1px solid #493b68;
-}
-
-.back:hover {
-  background: #382c57;
-}
-
-#message {
-  min-height: 20px;
-  margin-top: 20px;
-  font-size: 13px;
-  line-height: 1.5;
-}
-
-.footer {
-  margin-top: 25px;
-  padding-top: 17px;
-  border-top: 1px solid #302945;
-  color: #77718e;
-  text-align: center;
-  font-size: 11px;
-}
-
-@media(max-width: 480px) {
-  body {
-    padding: 18px 12px;
-  }
-
-  .container {
-    padding: 23px 18px;
-  }
-
-  h1 {
-    font-size: 24px;
-  }
-
-  .button-row {
-    flex-direction: column;
-  }
-
-  button, .back {
-    width: 100%;
-  }
+@media(max-width:480px){
+  .container{padding:22px 17px}
+  h1{font-size:24px}
+  .button-row,.scan-buttons{flex-direction:column}
 }
 </style>
 </head>
 
 <body>
-
 <div class="container">
 
   <div class="brand">
@@ -244,7 +115,7 @@ button:disabled {
 
   <h1>Add New Product</h1>
   <p class="subtitle">
-    Register a product in your store inventory by entering its barcode and product details.
+    Add product details, scan its barcode and upload your own product photo.
   </p>
 
   <div class="access-box">
@@ -253,62 +124,53 @@ button:disabled {
 
   <form id="productForm" hidden>
 
-    <div class="form-section">
+    <label for="barcode">Product Barcode</label>
+    <input id="barcode" required placeholder="Scan or enter barcode">
 
-      <label for="barcode">Product Barcode</label>
-      <input
-        id="barcode"
-        required
-        placeholder="Enter barcode number"
-      >
+    <div class="scan-area">
+      <strong>Barcode Scanner</strong>
+      <div class="image-hint">Use your camera to scan the product barcode.</div>
+      <div class="scan-buttons">
+        <button type="button" id="startScanner">Open Scanner</button>
+        <button type="button" class="secondary" id="stopScanner" disabled>Stop Scanner</button>
+      </div>
+      <div id="reader"></div>
+      <div class="image-hint" id="scanMessage"></div>
+    </div>
 
-      <label for="name">Product Name</label>
-      <input
-        id="name"
-        required
-        placeholder="Enter product name"
-      >
+    <label for="name">Product Name</label>
+    <input id="name" required maxlength="100" placeholder="Enter product name">
 
-      <label for="price">Selling Price (₹)</label>
-      <input
-        id="price"
-        type="number"
-        min="0.01"
-        step="0.01"
-        required
-        placeholder="Enter selling price"
-      >
+    <label for="price">Selling Price (₹)</label>
+    <input id="price" type="number" min="0.01" step="0.01"
+      required placeholder="Enter selling price">
 
-      <label for="stock">Available Stock</label>
-      <input
-        id="stock"
-        type="number"
-        min="0"
-        step="1"
-        required
-        placeholder="Enter stock quantity"
-      >
+    <label for="stock">Available Stock</label>
+    <input id="stock" type="number" min="0" step="1"
+      required placeholder="Enter stock quantity">
 
+    <label for="productImage">Product Photo</label>
+    <div class="image-box">
+      <img id="imagePreview" alt="Product photo preview">
+      <input id="productImage" type="file" accept="image/jpeg,image/png,image/webp">
+      <p class="image-hint">
+        Choose your own product photo from Gallery or Laptop.<br>
+        Image will be compressed automatically before saving.
+      </p>
+      <button type="button" id="removeImage" class="remove-btn">Remove Photo</button>
+      <p class="image-hint" id="imageStatus"></p>
     </div>
 
     <div class="button-row">
-      <button type="submit" id="saveButton">
-        Save Product
-      </button>
-
-      <a class="back" href="dashboard.html">
-        ← Back to Dashboard
-      </a>
+      <button type="submit" id="saveButton">Save Product</button>
+      <a class="back" href="dashboard.html">← Back to Dashboard</a>
     </div>
 
   </form>
 
   <p id="message" role="status"></p>
 
-  <div class="footer">
-    SmartScan Checkout System · Employee Panel
-  </div>
-
+  <div class="footer">SmartScan Checkout System · Employee Panel</div>
 </div>
 
 <script type="module">
@@ -323,19 +185,35 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 const STORE_ID="demo-store";
+const MAX_IMAGE_BYTES=100*1024;
 
-const form=document.getElementById("productForm");
-const message=document.getElementById("message");
-const saveButton=document.getElementById("saveButton");
-const accessStatus=document.getElementById("accessStatus");
+const $=id=>document.getElementById(id);
+
+const form=$("productForm");
+const message=$("message");
+const saveButton=$("saveButton");
+const accessStatus=$("accessStatus");
+const imageInput=$("productImage");
+const imagePreview=$("imagePreview");
+const imageStatus=$("imageStatus");
+const removeImage=$("removeImage");
 
 let accessGranted=false;
 let checkingProfile=false;
+let compressedImage="";
+let scanner=null;
+let scannerRunning=false;
+
+function showMessage(text,color="#c084fc"){
+  message.style.color=color;
+  message.textContent=text;
+}
+
+// EMPLOYEE ACCESS
 
 onAuthStateChanged(auth,async(user)=>{
-  if(checkingProfile) return;
+  if(checkingProfile)return;
   checkingProfile=true;
-
   accessGranted=false;
   form.hidden=true;
 
@@ -371,62 +249,252 @@ onAuthStateChanged(auth,async(user)=>{
   }
 });
 
+// BARCODE SCANNER
+
+$("startScanner").addEventListener("click",async()=>{
+  if(scannerRunning)return;
+
+  if(typeof Html5Qrcode==="undefined"){
+    $("scanMessage").textContent="Scanner library could not load. Enter barcode manually.";
+    return;
+  }
+
+  try{
+    scanner=new Html5Qrcode("reader");
+    $("scanMessage").textContent="Starting camera...";
+
+    await scanner.start(
+      {facingMode:"environment"},
+      {fps:10,qrbox:{width:260,height:130}},
+      async(decodedText)=>{
+        $("barcode").value=decodedText;
+        $("scanMessage").textContent="Barcode scanned successfully: "+decodedText;
+        await stopScanner();
+      },
+      ()=>{}
+    );
+
+    scannerRunning=true;
+    $("startScanner").disabled=true;
+    $("stopScanner").disabled=false;
+    $("scanMessage").textContent="Camera active. Point it at the barcode.";
+
+  }catch(error){
+    console.error("Scanner error:",error);
+    $("scanMessage").textContent="Camera could not start. Allow camera permission or enter barcode manually.";
+    scanner=null;
+  }
+});
+
+async function stopScanner(){
+  if(scanner && scannerRunning){
+    try{await scanner.stop()}catch(error){console.warn(error)}
+    try{await scanner.clear()}catch(error){console.warn(error)}
+  }
+
+  scannerRunning=false;
+  scanner=null;
+  $("startScanner").disabled=false;
+  $("stopScanner").disabled=true;
+}
+
+$("stopScanner").addEventListener("click",stopScanner);
+
+// IMAGE COMPRESSION
+
+function loadImage(file){
+  return new Promise((resolve,reject)=>{
+    const url=URL.createObjectURL(file);
+    const img=new Image();
+
+    img.onload=()=>{
+      URL.revokeObjectURL(url);
+      resolve(img);
+    };
+
+    img.onerror=()=>{
+      URL.revokeObjectURL(url);
+      reject(new Error("Could not read this image."));
+    };
+
+    img.src=url;
+  });
+}
+
+function canvasToBlob(canvas,quality){
+  return new Promise(resolve=>{
+    canvas.toBlob(resolve,"image/jpeg",quality);
+  });
+}
+
+async function compressImage(file){
+  if(!file.type.startsWith("image/")){
+    throw new Error("Please select a valid image.");
+  }
+
+  const img=await loadImage(file);
+  const canvas=document.createElement("canvas");
+  const ctx=canvas.getContext("2d");
+
+  let width=img.width;
+  let height=img.height;
+
+  const maxDimension=700;
+  const scale=Math.min(1,maxDimension/Math.max(width,height));
+
+  width=Math.round(width*scale);
+  height=Math.round(height*scale);
+
+  for(let attempt=0;attempt<7;attempt++){
+    canvas.width=width;
+    canvas.height=height;
+
+    ctx.fillStyle="#ffffff";
+    ctx.fillRect(0,0,width,height);
+    ctx.drawImage(img,0,0,width,height);
+
+    const quality=Math.max(0.35,0.78-attempt*0.07);
+    const blob=await canvasToBlob(canvas,quality);
+
+    if(blob && blob.size<=MAX_IMAGE_BYTES){
+      return await new Promise((resolve,reject)=>{
+        const reader=new FileReader();
+        reader.onload=()=>resolve(reader.result);
+        reader.onerror=()=>reject(new Error("Image conversion failed."));
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    width=Math.max(120,Math.round(width*0.82));
+    height=Math.max(120,Math.round(height*0.82));
+  }
+
+  throw new Error("Image is too large. Please choose a smaller photo.");
+}
+
+imageInput.addEventListener("change",async()=>{
+  const file=imageInput.files[0];
+  compressedImage="";
+  imagePreview.style.display="none";
+  removeImage.style.display="none";
+
+  if(!file){
+    imageStatus.textContent="";
+    return;
+  }
+
+  imageStatus.textContent="Compressing photo...";
+
+  try{
+    compressedImage=await compressImage(file);
+    imagePreview.src=compressedImage;
+    imagePreview.style.display="block";
+    removeImage.style.display="block";
+
+    const sizeKB=Math.round(
+      (compressedImage.length*0.75)/1024
+    );
+
+    imageStatus.textContent="Photo ready. Approx. "+sizeKB+" KB.";
+  }catch(error){
+    console.error(error);
+    imageStatus.textContent=error.message;
+    imageInput.value="";
+    compressedImage="";
+  }
+});
+
+removeImage.addEventListener("click",()=>{
+  imageInput.value="";
+  compressedImage="";
+  imagePreview.removeAttribute("src");
+  imagePreview.style.display="none";
+  removeImage.style.display="none";
+  imageStatus.textContent="Photo removed.";
+});
+
+// SAVE PRODUCT
+
 form.addEventListener("submit",async(event)=>{
   event.preventDefault();
 
   if(!accessGranted || !auth.currentUser){
-    message.textContent="Employee access is not verified.";
+    showMessage("Employee access is not verified.","#fca5a5");
     return;
   }
 
-  const barcode=document.getElementById("barcode").value.trim();
-  const name=document.getElementById("name").value.trim();
-  const price=Number(document.getElementById("price").value);
-  const stock=Number(document.getElementById("stock").value);
+  const barcode=$("barcode").value.trim();
+  const name=$("name").value.trim();
+  const price=Number($("price").value);
+  const stock=Number($("stock").value);
 
   if(!barcode || !name || !Number.isFinite(price) ||
      price<=0 || !Number.isInteger(stock) || stock<0){
-    message.textContent="Please enter valid product details.";
+    showMessage("Please enter valid product details.","#fca5a5");
+    return;
+  }
+
+  if(barcode.includes("/")){
+    showMessage("Barcode cannot contain a slash (/).","#fca5a5");
     return;
   }
 
   saveButton.disabled=true;
-  message.style.color="#c4b5fd";
-  message.textContent="Saving product...";
+  showMessage("Checking product barcode...");
 
   try{
     const productRef=doc(db,"stores",STORE_ID,"products",barcode);
     const existingProduct=await getDoc(productRef);
 
     if(existingProduct.exists()){
-      message.style.color="#fca5a5";
-      message.textContent="This barcode is already registered.";
+      showMessage("This barcode is already registered.","#fca5a5");
       return;
     }
 
-    await setDoc(productRef,{
+    showMessage("Saving product to Firebase...");
+
+    const productData={
       barcode,
       name,
       price,
       stock,
       createdAt:new Date()
-    });
+    };
 
-    message.style.color="#c084fc";
-    message.textContent="Product saved successfully in Firebase!";
+    if(compressedImage){
+      productData.imageData=compressedImage;
+    }
+
+    await setDoc(productRef,productData);
+
+    showMessage("Product saved successfully! Your product is now in Firebase.");
+
     form.reset();
+    compressedImage="";
+    imagePreview.removeAttribute("src");
+    imagePreview.style.display="none";
+    removeImage.style.display="none";
+    imageStatus.textContent="";
 
   }catch(error){
     console.error("Firebase error:",error);
-    message.style.color="#fca5a5";
-    message.textContent=error.code==="permission-denied"
-      ?"Firebase permission denied. Please check Firestore Rules."
-      :"Could not save product. Check Console for error.";
+
+    showMessage(
+      error.code==="permission-denied"
+        ?"Firebase permission denied. Please check Firestore Rules."
+        :"Could not save product. "+(error.message||"Please try again."),
+      "#fca5a5"
+    );
   }finally{
     saveButton.disabled=false;
   }
 });
-</script>
 
+window.addEventListener("beforeunload",()=>{
+  if(scannerRunning && scanner){
+    scanner.stop().catch(()=>{});
+  }
+});
+</script>
 </body>
 </html>
