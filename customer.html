@@ -19,9 +19,12 @@ body{
   font-family:Arial,sans-serif;color:var(--text);
   background:linear-gradient(135deg,#09051a,#180b2d,#09051a);
 }
-.container{max-width:850px;margin:auto}
-.header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:22px}
-.logo{font-size:25px;font-weight:800;color:#d8a5ff}
+.container{max-width:900px;margin:auto}
+.header{
+  display:flex;justify-content:space-between;
+  align-items:center;gap:10px;margin-bottom:22px
+}
+.logo{font-size:27px;font-weight:800;color:#d8a5ff}
 .tag{font-size:12px;color:var(--muted);margin-top:5px}
 .card{
   background:var(--panel);border:1px solid var(--border);
@@ -49,24 +52,34 @@ input{
   margin-top:15px;padding:16px;background:var(--panel2);
   border:1px solid var(--border);border-radius:13px
 }
-.product-name{font-size:18px;font-weight:bold}
-.product-meta{color:var(--muted);font-size:13px;margin-top:8px;line-height:1.7}
-.stock{color:var(--green)}
+.product-detail-image{
+  width:115px;height:115px;object-fit:contain;
+  border-radius:12px;background:white;padding:5px;margin-bottom:12px
+}
 .catalog-item{
-  display:flex;justify-content:space-between;align-items:center;
-  gap:12px;padding:15px 0;border-bottom:1px solid var(--border)
+  display:flex;align-items:center;gap:13px;
+  padding:15px 0;border-bottom:1px solid var(--border)
 }
 .catalog-item:last-child{border-bottom:0}
+.catalog-image{
+  width:82px;height:82px;object-fit:contain;
+  flex-shrink:0;border-radius:12px;background:white;padding:4px
+}
 .catalog-info{min-width:0;flex:1}
 .catalog-name{font-size:14px;font-weight:bold;overflow-wrap:anywhere}
 .catalog-meta{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.6}
 .catalog-action{width:112px;flex-shrink:0}
 .catalog-action button{margin:0;padding:11px 7px;font-size:12px}
 .cart-item{
-  display:flex;justify-content:space-between;gap:10px;
-  padding:14px 0;border-bottom:1px solid var(--border)
+  display:flex;justify-content:space-between;align-items:center;
+  gap:10px;padding:14px 0;border-bottom:1px solid var(--border)
 }
 .cart-item:last-child{border-bottom:0}
+.cart-left{display:flex;align-items:center;gap:10px;min-width:0}
+.cart-image{
+  width:58px;height:58px;object-fit:contain;
+  flex-shrink:0;border-radius:10px;background:white;padding:3px
+}
 .cart-name{font-weight:bold;font-size:14px}
 .cart-info{font-size:12px;color:var(--muted);margin-top:5px}
 .qty-controls{display:flex;align-items:center;gap:9px;margin-top:8px}
@@ -74,15 +87,28 @@ input{
   width:30px;height:30px;padding:0;margin:0;
   background:#392351;color:white
 }
-.total-row{display:flex;justify-content:space-between;padding:9px 0;color:var(--muted);font-size:14px}
-.grand-total{border-top:1px solid var(--border);margin-top:8px;padding-top:15px;color:white;font-size:20px;font-weight:bold}
-.message{padding:13px;border-radius:10px;margin-top:13px;background:var(--panel2);color:var(--muted);font-size:13px;line-height:1.6}
+.total-row{
+  display:flex;justify-content:space-between;
+  padding:9px 0;color:var(--muted);font-size:14px
+}
+.grand-total{
+  border-top:1px solid var(--border);margin-top:8px;
+  padding-top:15px;color:white;font-size:20px;font-weight:bold
+}
+.message{
+  padding:13px;border-radius:10px;margin-top:13px;
+  background:var(--panel2);color:var(--muted);
+  font-size:13px;line-height:1.6
+}
 .error{color:var(--red)}
 .success{color:var(--green)}
 .empty{text-align:center;color:var(--muted);padding:20px 5px}
 @media(max-width:480px){
-  .card{padding:16px}.logo{font-size:22px}
-  .catalog-action{width:100px}
+  .card{padding:16px}
+  .logo{font-size:23px}
+  .catalog-image{width:68px;height:68px}
+  .catalog-action{width:95px}
+  .catalog-action button{font-size:11px}
 }
 </style>
 </head>
@@ -109,12 +135,15 @@ input{
     <div id="reader" class="hidden"></div>
     <button class="secondary hidden" id="stopScanner">Stop Scanner</button>
 
-    <div style="text-align:center;color:var(--muted);margin:16px 0">OR ENTER BARCODE</div>
+    <div style="text-align:center;color:var(--muted);margin:16px 0">
+      OR ENTER BARCODE
+    </div>
 
     <input id="barcodeInput" type="text" placeholder="Enter product barcode">
     <button class="secondary" id="searchButton">Search Product</button>
 
     <div id="productDetails" class="product-details hidden">
+      <img id="productDetailImage" class="product-detail-image hidden" alt="Product photo">
       <div class="product-name" id="productName"></div>
       <div class="product-meta">
         Barcode: <span id="productBarcode"></span><br>
@@ -164,7 +193,6 @@ input{
   <div class="subtitle" style="text-align:center;margin-top:20px">
     SmartScan Checkout System
   </div>
-
 </div>
 
 <script type="module">
@@ -189,27 +217,43 @@ import {
   signOut
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
-const STORE_ID = "demo-store";
+const STORE_ID="demo-store";
 
-let currentUser = null;
-let products = [];
-let selectedProduct = null;
-let cart = [];
-let scanner = null;
-let scannerRunning = false;
-let checkoutBusy = false;
+let currentUser=null;
+let products=[];
+let selectedProduct=null;
+let cart=[];
+let scanner=null;
+let scannerRunning=false;
+let checkoutBusy=false;
 
-const $ = id => document.getElementById(id);
+const $=id=>document.getElementById(id);
 
 function money(value){
-  return "₹" + Number(value || 0).toFixed(2);
+  return "₹"+Number(value||0).toFixed(2);
+}
+
+// DISPLAY PRODUCT PHOTO
+
+function setProductImage(img,imageData){
+  if(typeof imageData==="string" &&
+     imageData.startsWith("data:image/") &&
+     imageData.length<=150000){
+
+    img.src=imageData;
+    img.classList.remove("hidden");
+
+  }else{
+    img.removeAttribute("src");
+    img.classList.add("hidden");
+  }
 }
 
 function showMessage(id,message,type=""){
-  const box = $(id);
-  box.textContent = message;
-  box.className = "message";
-  if(type) box.classList.add(type);
+  const box=$(id);
+  box.textContent=message;
+  box.className="message";
+  if(type)box.classList.add(type);
   box.classList.remove("hidden");
 }
 
@@ -217,16 +261,17 @@ function hideMessage(id){
   $(id).classList.add("hidden");
 }
 
-// LOAD PRODUCTS FROM CUSTOMER FIREBASE DATABASE
+// LOAD PRODUCTS
+
 async function loadProducts(){
 
-  const productsRef = collection(
+  const productsRef=collection(
     customerDb,"stores",STORE_ID,"products"
   );
 
-  const snapshot = await getDocs(productsRef);
+  const snapshot=await getDocs(productsRef);
 
-  products = snapshot.docs.map(item => ({
+  products=snapshot.docs.map(item=>({
     id:item.id,
     ...item.data()
   }));
@@ -234,76 +279,82 @@ async function loadProducts(){
   renderProductList();
 }
 
-// DISPLAY ALL PRODUCTS
+// PRODUCT CATALOG
+
 function renderProductList(){
 
-  const box = $("productList");
-  box.innerHTML = "";
+  const box=$("productList");
+  box.innerHTML="";
 
-  if(products.length === 0){
-    box.innerHTML =
-      '<div class="empty">No products available in the store.</div>';
+  if(products.length===0){
+    box.innerHTML='<div class="empty">No products available in the store.</div>';
     return;
   }
 
-  products.forEach(product => {
+  products.forEach(product=>{
 
-    const barcode = String(product.barcode || product.id);
-    const stock = Number(product.stock || 0);
+    const barcode=String(product.barcode||product.id);
+    const stock=Number(product.stock||0);
 
-    const row = document.createElement("div");
-    row.className = "catalog-item";
+    const row=document.createElement("div");
+    row.className="catalog-item";
 
-    const info = document.createElement("div");
-    info.className = "catalog-info";
+    const photo=document.createElement("img");
+    photo.className="catalog-image hidden";
+    photo.alt=product.name||"Product photo";
+    setProductImage(photo,product.imageData);
 
-    const name = document.createElement("div");
-    name.className = "catalog-name";
-    name.textContent = product.name || "Unnamed Product";
+    const info=document.createElement("div");
+    info.className="catalog-info";
 
-    const meta = document.createElement("div");
-    meta.className = "catalog-meta";
-    meta.textContent =
-      "Barcode: " + barcode +
-      " | Price: " + money(product.price) +
-      " | Stock: " + stock;
+    const name=document.createElement("div");
+    name.className="catalog-name";
+    name.textContent=product.name||"Unnamed Product";
+
+    const meta=document.createElement("div");
+    meta.className="catalog-meta";
+    meta.textContent=
+      "Barcode: "+barcode+
+      " | Price: "+money(product.price)+
+      " | Stock: "+stock;
 
     info.append(name,meta);
 
-    const action = document.createElement("div");
-    action.className = "catalog-action";
+    const action=document.createElement("div");
+    action.className="catalog-action";
 
-    const addButton = document.createElement("button");
-    addButton.className = "primary";
-    addButton.textContent = stock > 0 ? "Add to Cart" : "Out of Stock";
-    addButton.disabled = stock <= 0;
+    const addButton=document.createElement("button");
+    addButton.className="primary";
+    addButton.textContent=stock>0?"Add to Cart":"Out of Stock";
+    addButton.disabled=stock<=0;
 
-    addButton.addEventListener("click",() => {
+    addButton.addEventListener("click",()=>{
       addProductToCart(product);
     });
 
     action.appendChild(addButton);
-    row.append(info,action);
+    row.append(photo,info,action);
     box.appendChild(row);
   });
 }
 
 // SEARCH BARCODE
+
 function searchBarcode(value){
 
-  const barcode = String(value || "").trim();
+  const barcode=String(value||"").trim();
 
   hideMessage("scanMessage");
   $("productDetails").classList.add("hidden");
-  selectedProduct = null;
+  selectedProduct=null;
 
   if(!barcode){
     showMessage("scanMessage","Please enter a barcode.","error");
     return;
   }
 
-  const product = products.find(item =>
-    String(item.barcode || item.id) === barcode
+  const product=products.find(item=>
+    String(item.barcode||item.id)===barcode
   );
 
   if(!product){
@@ -311,30 +362,33 @@ function searchBarcode(value){
     return;
   }
 
-  selectedProduct = product;
+  selectedProduct=product;
 
-  $("productName").textContent = product.name || "Unnamed Product";
-  $("productBarcode").textContent = product.barcode || product.id;
-  $("productPrice").textContent = money(product.price);
-  $("productStock").textContent = Number(product.stock || 0);
+  $("productName").textContent=product.name||"Unnamed Product";
+  $("productBarcode").textContent=product.barcode||product.id;
+  $("productPrice").textContent=money(product.price);
+  $("productStock").textContent=Number(product.stock||0);
+
+  setProductImage($("productDetailImage"),product.imageData);
 
   $("productDetails").classList.remove("hidden");
 
-  $("addToCart").disabled = Number(product.stock || 0) <= 0;
-  $("addToCart").textContent =
-    Number(product.stock || 0) > 0 ? "Add to Cart" : "Out of Stock";
+  $("addToCart").disabled=Number(product.stock||0)<=0;
+  $("addToCart").textContent=
+    Number(product.stock||0)>0?"Add to Cart":"Out of Stock";
 }
 
 // ADD PRODUCT TO CART
+
 function addProductToCart(product){
 
-  const barcode = String(product.barcode || product.id);
-  const stock = Number(product.stock || 0);
+  const barcode=String(product.barcode||product.id);
+  const stock=Number(product.stock||0);
 
-  const existing = cart.find(item => item.barcode === barcode);
-  const currentQty = existing ? existing.quantity : 0;
+  const existing=cart.find(item=>item.barcode===barcode);
+  const currentQty=existing?existing.quantity:0;
 
-  if(currentQty + 1 > stock){
+  if(currentQty+1>stock){
     showMessage("scanMessage","Available stock limit reached.","error");
     return;
   }
@@ -346,6 +400,7 @@ function addProductToCart(product){
       barcode,
       name:product.name,
       price:Number(product.price),
+      imageData:product.imageData||"",
       quantity:1
     });
   }
@@ -354,23 +409,24 @@ function addProductToCart(product){
   showMessage("scanMessage","Product added to cart.","success");
 }
 
-// CHANGE CART QUANTITY
+// CHANGE QUANTITY
+
 function changeQuantity(barcode,change){
 
-  const item = cart.find(p => p.barcode === barcode);
-  if(!item) return;
+  const item=cart.find(p=>p.barcode===barcode);
+  if(!item)return;
 
-  const product = products.find(p =>
-    String(p.barcode || p.id) === barcode
+  const product=products.find(p=>
+    String(p.barcode||p.id)===barcode
   );
 
-  const stock = Number(product?.stock || 0);
-  const next = item.quantity + change;
+  const stock=Number(product?.stock||0);
+  const next=item.quantity+change;
 
-  if(next <= 0){
-    cart = cart.filter(p => p.barcode !== barcode);
-  }else if(next <= stock){
-    item.quantity = next;
+  if(next<=0){
+    cart=cart.filter(p=>p.barcode!==barcode);
+  }else if(next<=stock){
+    item.quantity=next;
   }else{
     showMessage("checkoutMessage","Available stock limit reached.","error");
   }
@@ -379,82 +435,93 @@ function changeQuantity(barcode,change){
 }
 
 // RENDER CART
+
 function renderCart(){
 
-  const box = $("cartItems");
-  box.innerHTML = "";
+  const box=$("cartItems");
+  box.innerHTML="";
 
-  if(cart.length === 0){
-    box.innerHTML = '<div class="empty">Your cart is empty.</div>';
+  if(cart.length===0){
+    box.innerHTML='<div class="empty">Your cart is empty.</div>';
     $("billArea").classList.add("hidden");
     return;
   }
 
   $("billArea").classList.remove("hidden");
 
-  cart.forEach(item => {
+  cart.forEach(item=>{
 
-    const row = document.createElement("div");
-    row.className = "cart-item";
+    const row=document.createElement("div");
+    row.className="cart-item";
 
-    const left = document.createElement("div");
+    const left=document.createElement("div");
+    left.className="cart-left";
 
-    const name = document.createElement("div");
-    name.className = "cart-name";
-    name.textContent = item.name;
+    const photo=document.createElement("img");
+    photo.className="cart-image hidden";
+    photo.alt=item.name||"Product photo";
+    setProductImage(photo,item.imageData);
 
-    const info = document.createElement("div");
-    info.className = "cart-info";
-    info.textContent = money(item.price) + " each";
+    const details=document.createElement("div");
 
-    const controls = document.createElement("div");
-    controls.className = "qty-controls";
+    const name=document.createElement("div");
+    name.className="cart-name";
+    name.textContent=item.name;
 
-    const minus = document.createElement("button");
-    minus.textContent = "−";
-    minus.addEventListener("click",() =>
-      changeQuantity(item.barcode,-1)
-    );
+    const info=document.createElement("div");
+    info.className="cart-info";
+    info.textContent=money(item.price)+" each";
 
-    const qty = document.createElement("span");
-    qty.textContent = item.quantity;
+    const controls=document.createElement("div");
+    controls.className="qty-controls";
 
-    const plus = document.createElement("button");
-    plus.textContent = "+";
-    plus.addEventListener("click",() =>
-      changeQuantity(item.barcode,1)
-    );
+    const minus=document.createElement("button");
+    minus.textContent="−";
+    minus.addEventListener("click",()=>{
+      changeQuantity(item.barcode,-1);
+    });
+
+    const qty=document.createElement("span");
+    qty.textContent=item.quantity;
+
+    const plus=document.createElement("button");
+    plus.textContent="+";
+    plus.addEventListener("click",()=>{
+      changeQuantity(item.barcode,1);
+    });
 
     controls.append(minus,qty,plus);
-    left.append(name,info,controls);
+    details.append(name,info,controls);
+    left.append(photo,details);
 
-    const right = document.createElement("strong");
-    right.textContent = money(item.price * item.quantity);
+    const right=document.createElement("strong");
+    right.textContent=money(item.price*item.quantity);
 
     row.append(left,right);
     box.appendChild(row);
   });
 
-  const subtotal = cart.reduce(
-    (sum,item) => sum + item.price * item.quantity,0
+  const subtotal=cart.reduce(
+    (sum,item)=>sum+item.price*item.quantity,0
   );
 
-  const tax = Number((subtotal * 0.18).toFixed(2));
-  const total = Number((subtotal + tax).toFixed(2));
+  const tax=Number((subtotal*0.18).toFixed(2));
+  const total=Number((subtotal+tax).toFixed(2));
 
-  $("subtotal").textContent = money(subtotal);
-  $("tax").textContent = money(tax);
-  $("total").textContent = money(total);
+  $("subtotal").textContent=money(subtotal);
+  $("tax").textContent=money(tax);
+  $("total").textContent=money(total);
 }
 
 // CREATE ORDER
+
 async function checkout(){
 
-  if(checkoutBusy) return;
+  if(checkoutBusy)return;
 
   if(!currentUser ||
      !customerAuth.currentUser ||
-     customerAuth.currentUser.uid !== currentUser.uid){
+     customerAuth.currentUser.uid!==currentUser.uid){
 
     showMessage(
       "checkoutMessage",
@@ -464,36 +531,35 @@ async function checkout(){
     return;
   }
 
-  if(cart.length === 0){
+  if(cart.length===0){
     showMessage("checkoutMessage","Your cart is empty.","error");
     return;
   }
 
-  checkoutBusy = true;
-  $("checkoutButton").disabled = true;
-  $("checkoutButton").textContent = "Creating Order...";
+  checkoutBusy=true;
+  $("checkoutButton").disabled=true;
+  $("checkoutButton").textContent="Creating Order...";
 
   try{
 
-    const verifiedItems = [];
+    const verifiedItems=[];
 
-    // Recheck current product data and stock.
     for(const item of cart){
 
-      const productRef = doc(
+      const productRef=doc(
         customerDb,"stores",STORE_ID,"products",item.barcode
       );
 
-      const productSnap = await getDoc(productRef);
+      const productSnap=await getDoc(productRef);
 
       if(!productSnap.exists()){
-        throw new Error("Product is no longer available: " + item.name);
+        throw new Error("Product is no longer available: "+item.name);
       }
 
-      const latest = productSnap.data();
+      const latest=productSnap.data();
 
-      if(Number(latest.stock) < item.quantity){
-        throw new Error("Insufficient stock for " + latest.name);
+      if(Number(latest.stock)<item.quantity){
+        throw new Error("Insufficient stock for "+latest.name);
       }
 
       verifiedItems.push({
@@ -504,14 +570,14 @@ async function checkout(){
       });
     }
 
-    const subtotal = verifiedItems.reduce(
-      (sum,item) => sum + item.price * item.quantity,0
+    const subtotal=verifiedItems.reduce(
+      (sum,item)=>sum+item.price*item.quantity,0
     );
 
-    const tax = Number((subtotal * 0.18).toFixed(2));
-    const total = Number((subtotal + tax).toFixed(2));
+    const tax=Number((subtotal*0.18).toFixed(2));
+    const total=Number((subtotal+tax).toFixed(2));
 
-    const orderData = {
+    const orderData={
       userId:currentUser.uid,
       items:verifiedItems,
       subtotal:Number(subtotal.toFixed(2)),
@@ -523,14 +589,14 @@ async function checkout(){
       createdAt:serverTimestamp()
     };
 
-    const ordersRef = collection(
+    const ordersRef=collection(
       customerDb,"stores",STORE_ID,"orders"
     );
 
-    const orderResult = await addDoc(ordersRef,orderData);
+    const orderResult=await addDoc(ordersRef,orderData);
 
-    window.location.href =
-      "payment.html?orderId=" + encodeURIComponent(orderResult.id);
+    window.location.href=
+      "payment.html?orderId="+encodeURIComponent(orderResult.id);
 
   }catch(error){
 
@@ -538,37 +604,41 @@ async function checkout(){
 
     showMessage(
       "checkoutMessage",
-      "Checkout failed: " + (error.message || "Please try again."),
+      "Checkout failed: "+(error.message||"Please try again."),
       "error"
     );
 
   }finally{
 
-    checkoutBusy = false;
-    $("checkoutButton").disabled = false;
-    $("checkoutButton").textContent = "Continue to Checkout";
+    checkoutBusy=false;
+    $("checkoutButton").disabled=false;
+    $("checkoutButton").textContent="Continue to Checkout";
   }
 }
 
 // STOP SCANNER
+
 async function stopScanner(){
 
   if(scanner && scannerRunning){
     try{
       await scanner.stop();
-      scanner.clear();
+      await scanner.clear();
     }catch(error){
       console.log(error);
     }
   }
 
-  scannerRunning = false;
+  scannerRunning=false;
+  scanner=null;
+
   $("reader").classList.add("hidden");
   $("stopScanner").classList.add("hidden");
   $("startScanner").classList.remove("hidden");
 }
 
 // START SCANNER
+
 async function startScanner(){
 
   try{
@@ -577,20 +647,20 @@ async function startScanner(){
     $("startScanner").classList.add("hidden");
     $("stopScanner").classList.remove("hidden");
 
-    scanner = new Html5Qrcode("reader");
+    scanner=new Html5Qrcode("reader");
 
     await scanner.start(
       {facingMode:"environment"},
       {fps:10,qrbox:{width:240,height:140}},
-      async decodedText => {
+      async decodedText=>{
         await stopScanner();
-        $("barcodeInput").value = decodedText;
+        $("barcodeInput").value=decodedText;
         searchBarcode(decodedText);
       },
-      () => {}
+      ()=>{}
     );
 
-    scannerRunning = true;
+    scannerRunning=true;
 
   }catch(error){
 
@@ -606,45 +676,48 @@ async function startScanner(){
 }
 
 // BUTTON EVENTS
-$("searchButton").addEventListener("click",() => {
+
+$("searchButton").addEventListener("click",()=>{
   searchBarcode($("barcodeInput").value);
 });
 
-$("barcodeInput").addEventListener("keydown",event => {
-  if(event.key === "Enter"){
+$("barcodeInput").addEventListener("keydown",event=>{
+  if(event.key==="Enter"){
+    event.preventDefault();
     searchBarcode(event.target.value);
   }
 });
 
-$("addToCart").addEventListener("click",() => {
-  if(selectedProduct) addProductToCart(selectedProduct);
+$("addToCart").addEventListener("click",()=>{
+  if(selectedProduct)addProductToCart(selectedProduct);
 });
 
 $("checkoutButton").addEventListener("click",checkout);
 $("startScanner").addEventListener("click",startScanner);
 $("stopScanner").addEventListener("click",stopScanner);
 
-$("logoutButton").addEventListener("click",async() => {
+$("logoutButton").addEventListener("click",async()=>{
   await stopScanner();
   await signOut(customerAuth);
-  window.location.href = "login.html";
+  window.location.href="login.html";
 });
 
 // INITIALIZE APP
+
 async function start(){
 
   try{
 
     await customerAuthReady;
 
-    onAuthStateChanged(customerAuth,async user => {
+    onAuthStateChanged(customerAuth,async user=>{
 
       if(!user){
-        window.location.href = "login.html";
+        window.location.href="login.html";
         return;
       }
 
-      currentUser = user;
+      currentUser=user;
 
       try{
         await loadProducts();
@@ -652,10 +725,9 @@ async function start(){
 
         console.error("Product loading error:",error);
 
-        $("productList").innerHTML =
+        $("productList").innerHTML=
           '<div class="empty">Unable to load products. Check Firebase permissions.</div>';
       }
-
     });
 
   }catch(error){
