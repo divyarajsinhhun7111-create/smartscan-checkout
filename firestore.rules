@@ -1,6 +1,5 @@
 
 rules_version = '2';
-
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -31,19 +30,16 @@ service cloud.firestore {
         && request.resource.data.stock is int
         && request.resource.data.stock >= 0;
 
-      allow delete: if false;
+      allow delete: if isEmployeeFor(storeId);
     }
 
     match /stores/{storeId}/orders/{orderId} {
-
-      // Customer can read own order; employee can read store orders.
       allow read: if signedIn()
         && (
           resource.data.userId == request.auth.uid
           || isEmployeeFor(storeId)
         );
 
-      // Customer can create own pending order.
       allow create: if signedIn()
         && request.resource.data.userId == request.auth.uid
         && request.resource.data.status == "pending"
@@ -51,7 +47,6 @@ service cloud.firestore {
         && request.resource.data.total is number
         && request.resource.data.items is list;
 
-      // Employee can confirm a pending demo payment.
       allow update: if isEmployeeFor(storeId)
         && resource.data.status == "pending"
         && resource.data.paymentStatus == "unpaid"
