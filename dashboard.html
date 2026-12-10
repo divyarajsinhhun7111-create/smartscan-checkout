@@ -5,204 +5,90 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SmartScan - Employee Dashboard</title>
-
 <script src="https://unpkg.com/html5-qrcode"></script>
 
 <style>
 *{box-sizing:border-box}
-
 :root{
-  --bg:#09051a;
-  --panel:#17102c;
-  --panel2:#21143b;
-  --border:#493467;
-  --text:#f5f3ff;
-  --muted:#a99abd;
-  --purple:#a855f7;
-  --green:#4ade80;
-  --red:#fb7185;
-  --yellow:#fbbf24;
+  --bg:#09051a;--panel:#17102c;--panel2:#21143b;
+  --border:#493467;--text:#f5f3ff;--muted:#a99abd;
+  --purple:#a855f7;--green:#4ade80;--red:#fb7185;--yellow:#fbbf24;
 }
-
 body{
-  margin:0;
-  min-height:100vh;
-  padding:22px 15px;
-  font-family:Arial,sans-serif;
-  color:var(--text);
+  margin:0;min-height:100vh;padding:22px 15px;
+  font-family:Arial,sans-serif;color:var(--text);
   background:linear-gradient(135deg,#09051a,#180b2d,#09051a);
 }
-
-.container{
-  max-width:850px;
-  margin:auto;
-}
-
+.container{max-width:850px;margin:auto}
 .header{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:12px;
-  margin-bottom:25px;
+  display:flex;justify-content:space-between;align-items:center;
+  gap:12px;margin-bottom:25px;
 }
-
-.logo{
-  font-size:24px;
-  font-weight:800;
-  color:#d8a5ff;
-}
-
-.tag{
-  color:var(--muted);
-  font-size:12px;
-  margin-top:5px;
-}
-
+.logo{font-size:25px;font-weight:800;color:#d8a5ff}
+.tag{color:var(--muted);font-size:12px;margin-top:5px}
 .card{
-  background:var(--panel);
-  border:1px solid var(--border);
-  border-radius:19px;
-  padding:22px;
-  margin-bottom:18px;
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:19px;padding:22px;margin-bottom:18px;
   box-shadow:0 15px 40px #0005;
 }
-
-h2{
-  margin:0 0 8px;
-  font-size:21px;
-}
-
-.subtitle{
-  color:var(--muted);
-  font-size:13px;
-  line-height:1.6;
-}
-
+h2{margin:0 0 8px;font-size:21px}
+.subtitle{color:var(--muted);font-size:13px;line-height:1.6}
 input{
-  width:100%;
-  padding:15px;
-  margin-top:15px;
-  border-radius:11px;
-  border:1px solid var(--border);
-  outline:none;
-  background:var(--panel2);
-  color:white;
-  font-size:14px;
+  width:100%;padding:15px;margin-top:15px;border-radius:11px;
+  border:1px solid var(--border);outline:none;
+  background:var(--panel2);color:white;font-size:14px;
 }
-
-button{
-  width:100%;
-  border:0;
-  padding:15px;
-  border-radius:11px;
-  font-size:14px;
-  font-weight:bold;
-  cursor:pointer;
-  margin-top:12px;
+button,.action-link{
+  display:block;width:100%;border:0;padding:15px;border-radius:11px;
+  font-size:14px;font-weight:bold;cursor:pointer;margin-top:12px;
+  text-align:center;text-decoration:none;
 }
-
-.primary{
-  background:linear-gradient(135deg,#a855f7,#7e22ce);
-  color:white;
+.primary,.action-link{
+  background:linear-gradient(135deg,#a855f7,#7e22ce);color:white;
 }
-
 .secondary{
-  background:var(--panel2);
-  color:white;
-  border:1px solid var(--border);
+  background:var(--panel2);color:white;border:1px solid var(--border);
 }
-
-.danger{
-  background:#431c32;
-  color:#fb7185;
-  border:1px solid #74304c;
-}
-
-button:disabled{
-  opacity:.5;
-  cursor:not-allowed;
-}
-
+.danger{background:#431c32;color:#fb7185;border:1px solid #74304c}
+button:disabled{opacity:.5;cursor:not-allowed}
 #reader{
-  width:100%;
-  max-width:430px;
-  margin:18px auto 0;
-  overflow:hidden;
-  border-radius:12px;
+  width:100%;max-width:430px;margin:18px auto 0;
+  overflow:hidden;border-radius:12px;
 }
-
 .status{
-  display:inline-block;
-  padding:8px 13px;
-  border-radius:30px;
-  background:#422f13;
-  color:var(--yellow);
-  font-size:12px;
-  font-weight:bold;
-  margin-top:12px;
+  display:inline-block;padding:8px 13px;border-radius:30px;
+  background:#422f13;color:var(--yellow);
+  font-size:12px;font-weight:bold;margin-top:12px;
 }
-
-.status.paid{
-  background:#123b2b;
-  color:var(--green);
-}
-
+.status.paid{background:#123b2b;color:var(--green)}
 .item{
-  display:flex;
-  justify-content:space-between;
-  gap:12px;
-  padding:13px 0;
-  border-bottom:1px solid var(--border);
-  font-size:14px;
+  display:flex;justify-content:space-between;gap:12px;
+  padding:13px 0;border-bottom:1px solid var(--border);font-size:14px;
 }
-
 .item:last-child{border-bottom:0}
-
-.item small{
-  display:block;
-  color:var(--muted);
-  margin-top:5px;
-}
-
+.item small{display:block;color:var(--muted);margin-top:5px}
 .total{
-  display:flex;
-  justify-content:space-between;
-  padding-top:16px;
-  margin-top:12px;
-  border-top:1px solid var(--border);
-  font-size:20px;
-  font-weight:bold;
+  display:flex;justify-content:space-between;padding-top:16px;
+  margin-top:12px;border-top:1px solid var(--border);
+  font-size:20px;font-weight:bold;
 }
-
 .message{
-  padding:13px;
-  border-radius:11px;
-  background:var(--panel2);
-  color:var(--muted);
-  font-size:13px;
-  line-height:1.6;
-  margin-top:14px;
+  padding:13px;border-radius:11px;background:var(--panel2);
+  color:var(--muted);font-size:13px;line-height:1.6;margin-top:14px;
 }
-
-.success{
-  color:var(--green);
-}
-
-.error{
-  color:var(--red);
-}
-
-.hidden{display:none}
-
+.success{color:var(--green)}
+.error{color:var(--red)}
+.hidden{display:none!important}
+.quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.quick-grid a{margin:0}
 @media(max-width:480px){
-  .card{padding:17px}
-  .logo{font-size:21px}
+  .card{padding:17px}.logo{font-size:21px}
+  .quick-grid{grid-template-columns:1fr}
 }
 </style>
 </head>
 
 <body>
-
 <div class="container">
 
   <div class="header">
@@ -213,50 +99,44 @@ button:disabled{
     <div class="tag">EMPLOYEE PANEL</div>
   </div>
 
+  <!-- EMPLOYEE PRODUCT ACTIONS -->
   <div class="card">
-    <h2>Order Verification</h2>
+    <h2>Product Management</h2>
+    <div class="subtitle">
+      Add new products, scan product barcodes and upload product photos.
+    </div>
+    <a class="action-link" href="add-product.html">
+      + Add Product / Barcode Scanner / Photo Upload
+    </a>
+  </div>
+
+  <!-- ORDER QR VERIFICATION -->
+  <div class="card">
+    <h2>QR Code Payment Check</h2>
     <div class="subtitle">
       Scan the customer's Order QR code or enter the Order ID manually.
     </div>
 
-    <button class="primary" id="startScanBtn">
-      Scan Order QR
-    </button>
-
+    <button class="primary" id="startScanBtn">Scan Order QR</button>
     <div id="reader" class="hidden"></div>
 
-    <button class="secondary hidden" id="stopScanBtn">
-      Stop Scanner
-    </button>
+    <button class="secondary hidden" id="stopScanBtn">Stop Scanner</button>
 
-    <div style="text-align:center;margin:17px 0;color:var(--muted)">
-      OR
-    </div>
+    <div style="text-align:center;margin:17px 0;color:var(--muted)">OR</div>
 
-    <input
-      type="text"
-      id="orderInput"
-      placeholder="Enter Order ID"
-      autocomplete="off"
-    >
+    <input type="text" id="orderInput"
+      placeholder="Enter Order ID" autocomplete="off">
 
-    <button class="secondary" id="searchBtn">
-      Find Order
-    </button>
-
+    <button class="secondary" id="searchBtn">Find Order</button>
     <div id="message" class="message hidden"></div>
   </div>
 
+  <!-- ORDER DETAILS -->
   <div class="card hidden" id="orderCard">
-
     <h2>Order Details</h2>
-
     <div class="subtitle" id="orderIdDisplay"></div>
 
-    <div id="orderStatus" class="status">
-      PENDING
-    </div>
-
+    <div id="orderStatus" class="status">PENDING</div>
     <div id="orderItems" style="margin-top:18px"></div>
 
     <div class="total">
@@ -271,55 +151,41 @@ button:disabled{
     <button class="primary" id="confirmBtn">
       Confirm Demo Payment & Deduct Stock
     </button>
-
   </div>
 
-  <button class="danger" id="logoutBtn">
-    Logout
-  </button>
-
+  <button class="danger" id="logoutBtn">Logout</button>
 </div>
 
 <script type="module">
+import {db,auth,authReady} from "./firebase.js";
 
 import {
-  db,
-  auth,
-  authReady
-} from "./firebase.js";
-
-import {
-  doc,
-  getDoc,
-  runTransaction,
-  serverTimestamp
+  doc,getDoc,runTransaction,serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 import {
-  onAuthStateChanged,
-  signOut
+  onAuthStateChanged,signOut
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
-const STORE_ID = "demo-store";
+const STORE_ID="demo-store";
 
-let employee = null;
-let currentOrderId = null;
-let currentOrder = null;
-let scanner = null;
-let scannerRunning = false;
-let busy = false;
+let employee=null;
+let currentOrderId=null;
+let scanner=null;
+let scannerRunning=false;
+let busy=false;
 
-const orderCard = document.getElementById("orderCard");
-const messageBox = document.getElementById("message");
-const confirmBtn = document.getElementById("confirmBtn");
+const orderCard=document.getElementById("orderCard");
+const messageBox=document.getElementById("message");
+const confirmBtn=document.getElementById("confirmBtn");
 
 function money(value){
-  return "₹" + Number(value || 0).toFixed(2);
+  return "₹"+Number(value||0).toFixed(2);
 }
 
 function showMessage(message,type=""){
-  messageBox.textContent = message;
-  messageBox.className = "message";
+  messageBox.textContent=message;
+  messageBox.className="message";
   if(type) messageBox.classList.add(type);
 }
 
@@ -328,25 +194,24 @@ function hideMessage(){
 }
 
 function setBusy(value){
-  busy = value;
-  confirmBtn.disabled = value;
-  confirmBtn.textContent = value
-    ? "Please wait..."
-    : "Confirm Demo Payment & Deduct Stock";
+  busy=value;
+  confirmBtn.disabled=value;
+  confirmBtn.textContent=value
+    ?"Please wait..."
+    :"Confirm Demo Payment & Deduct Stock";
 }
 
 async function checkEmployee(user){
-
-  const userRef = doc(db,"users",user.uid);
-  const userSnap = await getDoc(userRef);
+  const userRef=doc(db,"users",user.uid);
+  const userSnap=await getDoc(userRef);
 
   if(!userSnap.exists()){
     throw new Error("Employee profile not found.");
   }
 
-  const data = userSnap.data();
+  const data=userSnap.data();
 
-  if(data.role !== "employee" || data.storeId !== STORE_ID){
+  if(data.role!=="employee"||data.storeId!==STORE_ID){
     throw new Error("You are not authorized for this store.");
   }
 
@@ -354,90 +219,70 @@ async function checkEmployee(user){
 }
 
 function showOrder(orderId,order){
-
-  currentOrderId = orderId;
-  currentOrder = order;
-
+  currentOrderId=orderId;
   orderCard.classList.remove("hidden");
 
-  document.getElementById("orderIdDisplay").textContent =
-    "Order ID: " + orderId;
+  document.getElementById("orderIdDisplay").textContent=
+    "Order ID: "+orderId;
 
-  document.getElementById("orderTotal").textContent =
-    money(order.total);
+  document.getElementById("orderTotal").textContent=money(order.total);
 
-  const status = document.getElementById("orderStatus");
-  const note = document.getElementById("orderNote");
+  const status=document.getElementById("orderStatus");
+  const note=document.getElementById("orderNote");
+  const itemsBox=document.getElementById("orderItems");
 
-  const itemsBox = document.getElementById("orderItems");
-  itemsBox.innerHTML = "";
+  itemsBox.innerHTML="";
 
-  (order.items || []).forEach(item => {
+  (order.items||[]).forEach(item=>{
+    const row=document.createElement("div");
+    row.className="item";
 
-    const row = document.createElement("div");
-    row.className = "item";
+    const left=document.createElement("div");
+    const name=document.createElement("strong");
+    name.textContent=item.name||"Product";
 
-    const left = document.createElement("div");
-
-    const name = document.createElement("strong");
-    name.textContent = item.name || "Product";
-
-    const detail = document.createElement("small");
-    detail.textContent =
-      money(item.price) + " × " + Number(item.quantity || 0);
+    const detail=document.createElement("small");
+    detail.textContent=
+      money(item.price)+" × "+Number(item.quantity||0);
 
     left.appendChild(name);
     left.appendChild(detail);
 
-    const right = document.createElement("strong");
-    right.textContent = money(
-      Number(item.price || 0) * Number(item.quantity || 0)
+    const right=document.createElement("strong");
+    right.textContent=money(
+      Number(item.price||0)*Number(item.quantity||0)
     );
 
     row.appendChild(left);
     row.appendChild(right);
-
     itemsBox.appendChild(row);
   });
 
-  if(order.status === "paid_demo" &&
-     order.paymentStatus === "paid_demo"){
-
-    status.textContent = "DEMO PAYMENT CONFIRMED";
-    status.className = "status paid";
-
-    note.textContent =
+  if(order.status==="paid_demo"&&order.paymentStatus==="paid_demo"){
+    status.textContent="DEMO PAYMENT CONFIRMED";
+    status.className="status paid";
+    note.textContent=
       "This order has already been confirmed. Stock has already been processed.";
-
-    note.className = "message success";
-
-    confirmBtn.disabled = true;
-    confirmBtn.textContent = "Already Confirmed";
-
+    note.className="message success";
+    confirmBtn.disabled=true;
+    confirmBtn.textContent="Already Confirmed";
   }else{
-
-    status.textContent = "PENDING VERIFICATION";
-    status.className = "status";
-
-    note.textContent =
+    status.textContent="PENDING VERIFICATION";
+    status.className="status";
+    note.textContent=
       "Verify the products and amount before confirming this demo order.";
-
-    note.className = "message";
-
-    confirmBtn.disabled = false;
-    confirmBtn.textContent =
-      "Confirm Demo Payment & Deduct Stock";
+    note.className="message";
+    confirmBtn.disabled=false;
+    confirmBtn.textContent="Confirm Demo Payment & Deduct Stock";
   }
 }
 
 async function findOrder(orderId){
-
   hideMessage();
   orderCard.classList.add("hidden");
-  currentOrderId = null;
-  currentOrder = null;
+  currentOrderId=null;
 
-  orderId = String(orderId || "").trim();
+  orderId=String(orderId||"").trim();
 
   if(!orderId){
     showMessage("Please enter a valid Order ID.","error");
@@ -445,143 +290,108 @@ async function findOrder(orderId){
   }
 
   try{
-
-    const orderRef = doc(
-      db,
-      "stores",
-      STORE_ID,
-      "orders",
-      orderId
-    );
-
-    const orderSnap = await getDoc(orderRef);
+    const orderRef=doc(db,"stores",STORE_ID,"orders",orderId);
+    const orderSnap=await getDoc(orderRef);
 
     if(!orderSnap.exists()){
       showMessage("Order not found. Please check the Order ID.","error");
       return;
     }
 
-    const order = orderSnap.data();
-
-    showOrder(orderId,order);
+    showOrder(orderId,orderSnap.data());
     showMessage("Order loaded successfully.","success");
 
   }catch(error){
-
     console.error(error);
-    showMessage("Unable to load order. Check your login and internet connection.","error");
+    showMessage(
+      "Unable to load order. Check your login and internet connection.",
+      "error"
+    );
   }
 }
 
 async function confirmOrder(){
+  if(busy||!currentOrderId||!employee) return;
 
-  if(busy || !currentOrderId || !employee) return;
-
+  const orderIdToConfirm=currentOrderId;
   setBusy(true);
   hideMessage();
 
   try{
+    const orderRef=doc(db,"stores",STORE_ID,"orders",orderIdToConfirm);
 
-    const orderRef = doc(
-      db,
-      "stores",
-      STORE_ID,
-      "orders",
-      currentOrderId
-    );
-
-    await runTransaction(db,async transaction => {
-
-      const orderSnap = await transaction.get(orderRef);
+    await runTransaction(db,async transaction=>{
+      const orderSnap=await transaction.get(orderRef);
 
       if(!orderSnap.exists()){
         throw new Error("Order does not exist.");
       }
 
-      const order = orderSnap.data();
+      const order=orderSnap.data();
 
-      if(order.status !== "pending" ||
-         order.paymentStatus !== "unpaid"){
+      if(order.status!=="pending"||order.paymentStatus!=="unpaid"){
         throw new Error("This order has already been processed.");
       }
 
-      if(!Array.isArray(order.items) || order.items.length === 0){
+      if(!Array.isArray(order.items)||order.items.length===0){
         throw new Error("This order has no products.");
       }
 
-      // Combine quantities if the same barcode appears more than once.
-      const quantities = {};
+      const quantities={};
 
       for(const item of order.items){
+        const barcode=String(item.barcode||"").trim();
+        const quantity=Number(item.quantity);
 
-        const barcode = String(item.barcode || "").trim();
-        const quantity = Number(item.quantity);
-
-        if(!barcode ||
-           !Number.isInteger(quantity) ||
-           quantity <= 0){
+        if(!barcode||!Number.isInteger(quantity)||quantity<=0){
           throw new Error("Invalid product or quantity in order.");
         }
 
-        quantities[barcode] =
-          (quantities[barcode] || 0) + quantity;
+        quantities[barcode]=(quantities[barcode]||0)+quantity;
       }
 
-      const productRefs = Object.keys(quantities).map(barcode => ({
+      const productRefs=Object.keys(quantities).map(barcode=>({
         barcode,
-        quantity: quantities[barcode],
-        ref: doc(
-          db,
-          "stores",
-          STORE_ID,
-          "products",
-          barcode
-        )
+        quantity:quantities[barcode],
+        ref:doc(db,"stores",STORE_ID,"products",barcode)
       }));
 
-      // Read all products before making any transaction writes.
-      const productSnapshots = [];
+      const productSnapshots=[];
 
+      // Read every product before making any transaction writes.
       for(const product of productRefs){
-        const snap = await transaction.get(product.ref);
+        const snap=await transaction.get(product.ref);
 
         if(!snap.exists()){
-          throw new Error(
-            "Product not found for barcode: " + product.barcode
-          );
+          throw new Error("Product not found for barcode: "+product.barcode);
         }
 
-        productSnapshots.push({
-          product,
-          snap
-        });
+        productSnapshots.push({product,snap});
       }
 
-      // Check stock for every product first.
+      // Check all stock quantities first.
       for(const entry of productSnapshots){
+        const stock=Number(entry.snap.data().stock);
+        const required=entry.product.quantity;
 
-        const stock = Number(entry.snap.data().stock);
-        const required = entry.product.quantity;
-
-        if(!Number.isInteger(stock) || stock < required){
+        if(!Number.isInteger(stock)||stock<required){
           throw new Error(
-            "Insufficient stock for " +
-            (entry.snap.data().name || entry.product.barcode)
+            "Insufficient stock for "+
+            (entry.snap.data().name||entry.product.barcode)
           );
         }
       }
 
       // Deduct stock only after all products pass validation.
       for(const entry of productSnapshots){
-
-        const stock = Number(entry.snap.data().stock);
+        const stock=Number(entry.snap.data().stock);
 
         transaction.update(entry.product.ref,{
-          stock: stock - entry.product.quantity
+          stock:stock-entry.product.quantity
         });
       }
 
-      // Mark the order as confirmed in the same transaction.
+      // Confirm the order in the same transaction.
       transaction.update(orderRef,{
         status:"paid_demo",
         paymentStatus:"paid_demo",
@@ -589,10 +399,9 @@ async function confirmOrder(){
         confirmedBy:employee.uid,
         confirmedAt:serverTimestamp()
       });
-
     });
 
-    await findOrder(currentOrderId);
+    await findOrder(orderIdToConfirm);
 
     showMessage(
       "Demo payment confirmed successfully. Product stock has been updated.",
@@ -600,18 +409,13 @@ async function confirmOrder(){
     );
 
   }catch(error){
-
     console.error(error);
-
     showMessage(
-      error.message || "Confirmation failed. Please try again.",
+      error.message||"Confirmation failed. Please try again.",
       "error"
     );
-
   }finally{
-
     setBusy(false);
-
   }
 }
 
@@ -620,7 +424,7 @@ document.getElementById("searchBtn").addEventListener("click",()=>{
 });
 
 document.getElementById("orderInput").addEventListener("keydown",event=>{
-  if(event.key === "Enter"){
+  if(event.key==="Enter"){
     findOrder(event.target.value);
   }
 });
@@ -628,9 +432,7 @@ document.getElementById("orderInput").addEventListener("keydown",event=>{
 confirmBtn.addEventListener("click",confirmOrder);
 
 async function stopScanner(){
-
-  if(scanner && scannerRunning){
-
+  if(scanner&&scannerRunning){
     try{
       await scanner.stop();
       scanner.clear();
@@ -639,48 +441,36 @@ async function stopScanner(){
     }
   }
 
-  scannerRunning = false;
-
+  scannerRunning=false;
   document.getElementById("reader").classList.add("hidden");
   document.getElementById("stopScanBtn").classList.add("hidden");
   document.getElementById("startScanBtn").classList.remove("hidden");
 }
 
 document.getElementById("startScanBtn").addEventListener("click",async()=>{
-
   try{
-
     document.getElementById("reader").classList.remove("hidden");
     document.getElementById("startScanBtn").classList.add("hidden");
     document.getElementById("stopScanBtn").classList.remove("hidden");
 
-    scanner = new Html5Qrcode("reader");
+    scanner=new Html5Qrcode("reader");
 
     await scanner.start(
       {facingMode:"environment"},
-      {
-        fps:10,
-        qrbox:{width:230,height:230}
-      },
-      async decodedText => {
-
+      {fps:10,qrbox:{width:230,height:230}},
+      async decodedText=>{
         await stopScanner();
-
-        document.getElementById("orderInput").value = decodedText;
-
+        document.getElementById("orderInput").value=decodedText;
         await findOrder(decodedText);
       },
-      () => {}
+      ()=>{}
     );
 
-    scannerRunning = true;
+    scannerRunning=true;
 
   }catch(error){
-
     console.error(error);
-
     await stopScanner();
-
     showMessage(
       "Camera could not start. Allow camera permission or enter Order ID manually.",
       "error"
@@ -688,48 +478,37 @@ document.getElementById("startScanBtn").addEventListener("click",async()=>{
   }
 });
 
-document.getElementById("stopScanBtn").addEventListener("click",stopScanner);
+document.getElementById("stopScanBtn")
+  .addEventListener("click",stopScanner);
 
 document.getElementById("logoutBtn").addEventListener("click",async()=>{
-
   await stopScanner();
   await signOut(auth);
-  window.location.href = "login.html";
-
+  window.location.href="login.html";
 });
 
 async function start(){
-
   await authReady;
 
   onAuthStateChanged(auth,async user=>{
-
     if(!user){
-      window.location.href = "login.html";
+      window.location.href="login.html";
       return;
     }
 
     try{
-
-      employee = await checkEmployee(user);
-
-      employee.uid = user.uid;
-
+      employee=await checkEmployee(user);
+      employee.uid=user.uid;
     }catch(error){
-
       console.error(error);
       showMessage(error.message,"error");
-
       await signOut(auth);
-      window.location.href = "login.html";
+      window.location.href="login.html";
     }
-
   });
 }
 
 start();
-
 </script>
-
 </body>
 </html>
